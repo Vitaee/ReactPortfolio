@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Navigation } from './components/Navigation';
 import { Hero } from './components/Hero';
-import { Stats } from './components/Stats';
 import { BentoShowcase } from './components/BentoShowcase';
 import { Experience } from './components/Experience';
 import { Skills } from './components/Skills';
@@ -53,11 +52,7 @@ function App() {
         />
 
         <main id="main-content" className="relative z-10 container mx-auto px-4 max-w-6xl">
-          <Hero
-            onOpenCommandMenu={() => setIsCommandMenuOpen(true)}
-            onOpenTerminal={() => setIsTerminalOpen(true)}
-          />
-          <Stats />
+          <Hero />
           <div className="section-divider my-10" />
           <BentoShowcase />
           <div className="section-divider my-10" />
@@ -74,7 +69,7 @@ function App() {
 
         <Separator className="bg-white/5" />
         <footer className="relative z-10 bg-transparent py-8">
-          <div className="container mx-auto px-4 text-center text-zinc-500 max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="container mx-auto px-4 text-center text-zinc-400 max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-xs font-mono">
               © {new Date().getFullYear()} Can İlgu. Built with React &amp; TypeScript.
             </p>
@@ -84,7 +79,7 @@ function App() {
                 onClick={() => setIsCommandMenuOpen(true)}
                 className="hover:text-green-400 transition-colors cursor-pointer"
               >
-                Press <kbd className="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/[0.08] text-[10px]">⌘K</kbd> for menu
+                Press <kbd className="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/[0.08] text-[11px]">⌘K</kbd> for menu
               </button>
               <span>•</span>
               <button
@@ -92,7 +87,7 @@ function App() {
                 onClick={() => setIsTerminalOpen(true)}
                 className="hover:text-green-400 transition-colors cursor-pointer"
               >
-                Press <kbd className="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/[0.08] text-[10px]">`</kbd> for terminal
+                Press <kbd className="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/[0.08] text-[11px]">`</kbd> for terminal
               </button>
             </div>
           </div>
