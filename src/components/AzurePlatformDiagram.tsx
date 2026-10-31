@@ -122,7 +122,7 @@ const nodes: InfoNode[] = [
     ],
   }),
   zone('region1', { x: 260, y: 0 }, 540, 440, {
-    title: 'EU region 1 · customer RG',
+    title: 'Region 1 · customer RG',
     details: [
       "Each customer's stamp runs in the Azure region that customer operates in.",
       "Dev, staging and prod share the customer's cluster as separate namespaces.",
@@ -236,7 +236,7 @@ const nodes: InfoNode[] = [
     ],
   }, 'region1'),
   box('region2', { x: 830, y: 0 }, 190, {
-    title: 'EU region 2',
+    title: 'Region 2',
     sub: 'customer stamp · same Bicep + Helm',
     details: [
       'Same Bicep module and Helm chart as every other customer.',
@@ -244,7 +244,7 @@ const nodes: InfoNode[] = [
     ],
   }),
   box('region3', { x: 1040, y: 0 }, 190, {
-    title: 'EU region 3',
+    title: 'Region 3',
     sub: 'customer stamp · same Bicep + Helm',
     details: [
       'Same Bicep module and Helm chart as every other customer.',

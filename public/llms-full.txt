@@ -41,7 +41,7 @@
 
 ### 1.3 Multi-Region Azure AKS Platform & Release Pipeline (ARQH)
 - **Role**: Designed and built the Azure platform that ARQH products run on (2026 – Present)
-- **Topology**: One stamp per customer: a dedicated AKS cluster in the customer's operating region (three EU regions), with dev, staging and production as namespaces, each deployed as one Helm release.
+- **Topology**: One stamp per customer: a dedicated AKS cluster in the customer's operating region (three European regions), with dev, staging and production as namespaces, each deployed as one Helm release.
 - **Infrastructure as Code**: Bicep at subscription scope with per-environment parameter files. A shared resource group holds Azure Container Registry and Log Analytics; each customer resource group holds AKS + VNet, Key Vault and Storage.
 - **Delivery**: GitHub Actions builds every service image into Azure Container Registry. Git tags drive releases: `beta-x.y.z` deploys to dev automatically, `rc-x.y.z` to staging, and stable `vX.Y.Z` to production, pinned by image digest. A release gate verifies the digest and the database migration head before deploying, and production runs the exact digests dev already ran; nothing is rebuilt.
 - **Scaling**: Horizontal Pod Autoscaler on the web tier, KEDA for queue-driven compute jobs, the cluster autoscaler on the workload node pool, and a dedicated tainted node pool for compute-heavy work.

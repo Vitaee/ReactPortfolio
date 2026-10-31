@@ -33,7 +33,7 @@ export function Experience() {
       challenge:
         'Building a real-time logistics and transport management dashboard for Swiss regional transportation networks, and the multi-region Azure infrastructure it runs on.',
       architecture: [
-        'Built the Azure platform behind ARQH products: a dedicated AKS cluster per customer across three EU regions, with dev, staging and prod defined in Bicep.',
+        'Built the Azure platform behind ARQH products: a dedicated AKS cluster per customer across three European regions, with dev, staging and prod defined in Bicep.',
         'Automated delivery with GitHub Actions and ACR: beta, rc and stable git tags release to dev, staging and prod, and production runs the exact image digests that passed dev.',
         'Scaled workloads with HPA, KEDA and the cluster autoscaler, and isolated customers with default-deny NetworkPolicies, ResourceQuotas and Key Vault secrets synced through workload identity.',
         'Kept vehicle telemetry writes and dispatch reads on separate paths.',

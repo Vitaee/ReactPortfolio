@@ -372,7 +372,7 @@ function StaticPlatformDiagrams() {
           </div>
           <div>├── Shared RG ── ACR · Log Analytics</div>
           <div>└── Customer RG ── <span className="text-zinc-200">AKS</span> + VNet · Key Vault · Storage</div>
-          <div className="pl-6 text-[11px] text-zinc-400">three EU regions · one cluster per customer</div>
+          <div className="pl-6 text-[11px] text-zinc-400">three European regions · one cluster per customer</div>
           <div className="pl-6">namespace &lt;customer&gt;-&lt;env&gt; ── one Helm release</div>
           <div className="pl-10 text-[11px] space-y-0.5">
             <div>├── web ── HPA on CPU</div>
