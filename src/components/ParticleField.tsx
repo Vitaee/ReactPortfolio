@@ -1,10 +1,11 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef } from 'react';
 
 interface Node {
   x: number;
   y: number;
   vx: number;
   vy: number;
+  cruise: number;
   radius: number;
 }
 
@@ -14,18 +15,22 @@ function getNodeCount(w: number): number {
   return 70;
 }
 
-const CONNECTION_DISTANCE = 180;
+const CONNECTION_DISTANCE = 210;
 const MOUSE_RADIUS = 220;
 const MOUSE_FORCE = 0.018;
 const BASE_SPEED = 0.25;
+const SPEED_RETURN = 0.02; // per-frame pull back to cruise speed after the cursor speeds a node up
 const ACCENT = { r: 34, g: 197, b: 94 };
 
 function createNode(w: number, h: number): Node {
+  const angle = Math.random() * Math.PI * 2;
+  const cruise = BASE_SPEED * (0.6 + Math.random() * 0.8); // 0.15–0.35px per 60 Hz frame
   return {
     x: Math.random() * w,
     y: Math.random() * h,
-    vx: (Math.random() - 0.5) * BASE_SPEED * 2,
-    vy: (Math.random() - 0.5) * BASE_SPEED * 2,
+    vx: Math.cos(angle) * cruise,
+    vy: Math.sin(angle) * cruise,
+    cruise,
     radius: Math.random() * 1 + 1.8, // 1.8–2.8px
   };
 }
@@ -36,11 +41,6 @@ export function ParticleField() {
   const mouseRef = useRef<{ x: number; y: number } | null>(null);
   const rafRef = useRef(0);
 
-  const init = useCallback((w: number, h: number) => {
-    const count = getNodeCount(w);
-    nodesRef.current = Array.from({ length: count }, () => createNode(w, h));
-  }, []);
-
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -48,35 +48,49 @@ export function ParticleField() {
     if (!ctx) return;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nodes = nodesRef.current;
+    let w = window.innerWidth;
+    let h = window.innerHeight;
 
     const setSize = () => {
+      const nw = window.innerWidth;
+      const nh = window.innerHeight;
+      // Stretch the field into the new viewport instead of leaving it where it was
+      for (const n of nodes) {
+        n.x *= nw / w;
+        n.y *= nh / h;
+      }
+      w = nw;
+      h = nh;
+      const target = getNodeCount(w);
+      nodes.length = Math.min(nodes.length, target);
+      while (nodes.length < target) nodes.push(createNode(w, h));
+
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
-      canvas.style.width = `${window.innerWidth}px`;
-      canvas.style.height = `${window.innerHeight}px`;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     setSize();
-    if (nodesRef.current.length === 0) init(window.innerWidth, window.innerHeight);
 
-    if (prefersReduced) {
-      draw(ctx, window.innerWidth, window.innerHeight, nodesRef.current, null);
-      const onResize = () => { setSize(); draw(ctx, window.innerWidth, window.innerHeight, nodesRef.current, null); };
-      window.addEventListener('resize', onResize);
-      return () => window.removeEventListener('resize', onResize);
-    }
-
-    const onMove = (e: MouseEvent) => { mouseRef.current = { x: e.clientX, y: e.clientY }; };
+    // Mouse only: taps fire mouse events too and left a permanent attractor on phones
+    const onMove = (e: PointerEvent) => {
+      mouseRef.current = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null;
+    };
+    // mouseleave doesn't bubble, so a window listener never saw it; the root element does
     const onLeave = () => { mouseRef.current = null; };
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseleave', onLeave);
+    window.addEventListener('pointermove', onMove);
+    document.documentElement.addEventListener('mouseleave', onLeave);
 
-    const tick = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      const nodes = nodesRef.current;
+    let last = performance.now();
+    const tick = (now: number) => {
+      // Time-based step (1 = one 60 Hz frame) so speed doesn't double on 120 Hz screens.
+      // Reduce Motion gets a half-speed drift instead of a frozen frame.
+      const dt = (Math.min(Math.max(now - last, 0), 50) / 16.667) * (prefersReduced ? 0.5 : 1);
+      last = now;
       const mouse = mouseRef.current;
 
       for (const n of nodes) {
@@ -86,25 +100,19 @@ export function ParticleField() {
           const dy = mouse.y - n.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < MOUSE_RADIUS && dist > 1) {
-            n.vx += (dx / dist) * MOUSE_FORCE;
-            n.vy += (dy / dist) * MOUSE_FORCE;
+            n.vx += (dx / dist) * MOUSE_FORCE * dt;
+            n.vy += (dy / dist) * MOUSE_FORCE * dt;
           }
         }
 
-        // Smooth damping
-        n.vx *= 0.996;
-        n.vy *= 0.996;
+        // Ease back to cruise speed (plain damping stalled every node at a crawl)
+        const speed = Math.sqrt(n.vx * n.vx + n.vy * n.vy) || 1e-6;
+        const k = 1 + ((n.cruise - speed) / speed) * Math.min(SPEED_RETURN * dt, 1);
+        n.vx *= k;
+        n.vy *= k;
 
-        // Minimum drift
-        const speed = Math.sqrt(n.vx * n.vx + n.vy * n.vy);
-        if (speed < 0.1) {
-          const a = Math.atan2(n.vy, n.vx) || Math.random() * Math.PI * 2;
-          n.vx = Math.cos(a) * 0.1;
-          n.vy = Math.sin(a) * 0.1;
-        }
-
-        n.x += n.vx;
-        n.y += n.vy;
+        n.x += n.vx * dt;
+        n.y += n.vy * dt;
 
         // Wrap
         if (n.x < -30) n.x = w + 30;
@@ -118,23 +126,15 @@ export function ParticleField() {
     };
 
     rafRef.current = requestAnimationFrame(tick);
-
-    const onResize = () => {
-      setSize();
-      const target = getNodeCount(window.innerWidth);
-      if (Math.abs(nodesRef.current.length - target) > 10) {
-        init(window.innerWidth, window.innerHeight);
-      }
-    };
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', setSize);
 
     return () => {
       cancelAnimationFrame(rafRef.current);
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseleave', onLeave);
+      window.removeEventListener('resize', setSize);
+      window.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('mouseleave', onLeave);
     };
-  }, [init]);
+  }, []);
 
   return (
     <canvas
@@ -196,31 +196,12 @@ function draw(
     }
   }
 
-  // --- Nodes with soft glow ---
+  // --- Nodes: plain white dots, one fill ---
+  ctx.beginPath();
   for (const n of nodes) {
-    let nr = n.radius;
-    let glow = 6;
-
-    // Cursor proximity boost
-    if (mouse) {
-      const dx = mouse.x - n.x;
-      const dy = mouse.y - n.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < MOUSE_RADIUS) {
-        const p = 1 - dist / MOUSE_RADIUS;
-        nr += p * 1.5;
-        glow += p * 10;
-      }
-    }
-
-    // Outer glow (green tint)
-    ctx.shadowColor = `rgba(${r},${g},${b},0.5)`;
-    ctx.shadowBlur = glow;
-    ctx.beginPath();
-    ctx.arc(n.x, n.y, nr, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-    ctx.fill();
+    ctx.moveTo(n.x + n.radius, n.y);
+    ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
   }
-
-  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#fff';
+  ctx.fill();
 }
