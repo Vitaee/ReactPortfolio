@@ -1,22 +1,37 @@
-import { useState } from 'react';
-import { Copy, Check, Server, ShieldCheck, Cpu, ArrowUpRight } from 'lucide-react';
+import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
+import { Copy, Check, Server, ShieldCheck, Cpu, ArrowUpRight, Cloud } from 'lucide-react';
 import { AnimatedSection } from '@/components/AnimatedSection';
+
+// React Flow ships in its own chunk; the text diagrams show while it loads
+const AzurePlatformDiagram = lazy(() => import('@/components/AzurePlatformDiagram'));
+
+// A failed chunk load or render error falls back to the text diagrams instead of blanking the page
+class DiagramBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? <StaticPlatformDiagrams /> : this.props.children;
+  }
+}
 
 export function BentoShowcase() {
   const [copiedCode, setCopiedCode] = useState(false);
 
-  const snippetCode = `# pip install fastapi-observer
+  const snippetCode = `# pip install "fastapi-observer[all]"
 from fastapi import FastAPI
-from fastapi_observer import ObserverMiddleware
+from fastapiobserver import install_observability
 
-app = FastAPI(title="Logistics Gateway")
+app = FastAPI()
+install_observability(app)
 
-# Telemetry & Structured Prometheus Metrics
-app.add_middleware(
-    ObserverMiddleware,
-    metrics=["latency_ms", "throughput", "geo_ip"],
-    export_endpoint="/metrics"
-)`;
+# Configured through environment variables:
+#   METRICS_ENABLED=true        Prometheus /metrics
+#   OTEL_ENABLED=true           OpenTelemetry traces
+#   OBS_REDACTION_PRESET=gdpr   mask sensitive fields`;
 
   const copySnippet = () => {
     navigator.clipboard.writeText(snippetCode);
@@ -34,15 +49,15 @@ app.add_middleware(
             <div className="flex items-center gap-2 mb-3">
               <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
               <span className="text-xs font-mono uppercase tracking-widest text-zinc-400">
-                01 / Flagship Systems &amp; Architecture
+                01 / Work
               </span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-3">
-              Engineered for Scale &amp; Reliability
+              Selected work
             </h2>
             <p className="text-base text-zinc-400 max-w-2xl font-normal leading-relaxed">
-              Production backends, distributed pipelines, safety-critical automotive systems,
-              and open-source tooling built with rigorous domain architecture.
+              Production backends, a multi-region Azure platform, automotive software
+              and open-source tooling.
             </p>
           </div>
 
@@ -52,30 +67,29 @@ app.add_middleware(
             {/* Card 1: fastapi-observer (5 Cols on LG) */}
             <div className="lg:col-span-5 surface-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden group">
               <div className="relative z-10">
-                <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
                     Open Source Tooling
                   </span>
                   <div className="flex items-center gap-2">
-                    <a
-                      href="https://pypi.org/project/fastapi-observer/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-mono text-zinc-400 hover:text-emerald-400 transition-colors"
-                    >
-                      <span>PyPI Package</span>
-                      <ArrowUpRight className="w-3 h-3" />
-                    </a>
-                    <span className="text-zinc-600 text-xs">•</span>
-                    <a
-                      href="https://github.com/Vitaee/fastapi-observer"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-mono text-zinc-400 hover:text-white transition-colors"
-                    >
-                      <span>GitHub</span>
-                      <ArrowUpRight className="w-3 h-3" />
-                    </a>
+                    {[
+                      { label: 'PyPI', href: 'https://pypi.org/project/fastapi-observer/' },
+                      { label: 'GitHub', href: 'https://github.com/Vitaee/FastapiObserver' },
+                      { label: 'Docs', href: 'https://vitaee.github.io/FastapiObserver/' },
+                    ].map((link, i) => (
+                      <span key={link.label} className="inline-flex items-center gap-2">
+                        {i > 0 && <span className="text-zinc-400 text-xs">•</span>}
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] font-mono text-zinc-400 hover:text-white transition-colors"
+                        >
+                          <span>{link.label}</span>
+                          <ArrowUpRight className="w-3 h-3" />
+                        </a>
+                      </span>
+                    ))}
                   </div>
                 </div>
 
@@ -83,8 +97,8 @@ app.add_middleware(
                   fastapi-observer
                 </h3>
                 <p className="text-sm text-zinc-400 leading-relaxed mb-5 font-normal">
-                  A lightweight observability and structured monitoring library for FastAPI. Published on PyPI
-                  to streamline metrics collection, latency profiling, and distributed tracing across microservices.
+                  One-call observability for FastAPI: JSON request logs with request IDs, Prometheus metrics and
+                  OpenTelemetry traces, with sensitive data redacted by default. Published on PyPI.
                 </p>
 
                 {/* Code Snippet Window */}
@@ -99,7 +113,7 @@ app.add_middleware(
                     <button
                       type="button"
                       onClick={copySnippet}
-                      className="p-1 text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer"
+                      className="p-1 text-zinc-400 hover:text-zinc-300 transition-colors cursor-pointer"
                       aria-label="Copy code snippet"
                     >
                       {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -112,7 +126,7 @@ app.add_middleware(
               </div>
 
               <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/[0.06]">
-                {['Python', 'FastAPI', 'PyPI', 'Prometheus', 'AsyncIO'].map((tag) => (
+                {['Python', 'FastAPI', 'PyPI', 'Prometheus', 'OpenTelemetry'].map((tag) => (
                   <span key={tag} className="px-2 py-0.5 rounded text-[11px] font-mono bg-white/[0.04] text-zinc-400 border border-white/[0.06]">
                     {tag}
                   </span>
@@ -147,19 +161,19 @@ app.add_middleware(
 
                 {/* Visual Architecture Topology Box */}
                 <div className="rounded-xl bg-[#09090b] border border-white/[0.08] p-3.5 sm:p-4 mb-4 font-mono text-[11px] leading-relaxed overflow-x-auto text-zinc-300 select-none">
-                  <div className="text-[10px] text-zinc-500 uppercase tracking-wider mb-2 font-semibold flex items-center justify-between">
+                  <div className="text-[11px] text-zinc-400 uppercase tracking-wider mb-2 font-semibold flex items-center justify-between">
                     <span>System Topology: Ingest, Bus &amp; Storage</span>
                     <span className="text-emerald-400">Kubernetes • Zurich</span>
                   </div>
                   <div className="min-w-[440px] space-y-1.5 text-zinc-400">
                     <div className="text-zinc-200">
-                      <span className="text-zinc-500">[Vehicle Telemetry]</span> ──(Ingress)──&gt; <span className="text-emerald-300">[API Gateway]</span>
+                      <span className="text-zinc-400">[Vehicle Telemetry]</span> ──(Ingress)──&gt; <span className="text-emerald-300">[API Gateway]</span>
                     </div>
                     <div className="pl-6 border-l border-white/[0.1] my-1 ml-3 space-y-1">
                       <div className="text-zinc-300">
-                        ↓ <span className="text-zinc-100 font-semibold">[Kubernetes Pod Cluster]</span> <span className="text-zinc-500">(FastAPI Multi-Pod)</span>
+                        ↓ <span className="text-zinc-100 font-semibold">[Kubernetes Pod Cluster]</span> <span className="text-zinc-400">(FastAPI Multi-Pod)</span>
                       </div>
-                      <div className="pl-3 text-zinc-400 space-y-0.5 text-[10px]">
+                      <div className="pl-3 text-zinc-400 space-y-0.5 text-[11px]">
                         <div>├── <span className="text-amber-300 font-semibold">CQRS Command:</span> Telemetry ingest ──&gt; <span className="text-green-400">[Redis Pub/Sub]</span> ──(&lt;10ms)──&gt; <span className="text-zinc-200">[Operator UI]</span></div>
                         <div>├── <span className="text-blue-300 font-semibold">Hexagonal Ports:</span> Decoupled routing &amp; distance matrix providers</div>
                         <div>└── <span className="text-purple-300 font-semibold">Geo-Partitioned Shards:</span> <span className="text-emerald-400">[MongoDB by Swiss Cantons]</span></div>
@@ -181,6 +195,63 @@ app.add_middleware(
 
               <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/[0.06]">
                 {['Kubernetes', 'FastAPI', 'CQRS', 'Redis Pub/Sub', 'MongoDB Geo', 'React Monorepo', 'Multi-Env'].map((tag) => (
+                  <span key={tag} className="px-2 py-0.5 rounded text-[11px] font-mono bg-white/[0.04] text-zinc-400 border border-white/[0.06]">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Card: Azure platform & release pipeline (12 Cols on LG) */}
+            <div className="lg:col-span-12 surface-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden group">
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
+                    Platform Engineering • Azure
+                  </span>
+                  <span className="text-xs font-mono text-zinc-400">
+                    ARQH • 2026 – Present
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="p-2 rounded-lg bg-green-500/10 text-green-400 border border-green-500/20">
+                    <Cloud className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                    Multi-Region AKS Platform &amp; Release Pipeline
+                  </h3>
+                </div>
+
+                <p className="text-sm text-zinc-400 leading-relaxed mb-5 font-normal max-w-3xl">
+                  The Azure foundation for ARQH products. Each customer gets its own AKS cluster in the region it
+                  operates in, every environment is defined in Bicep, and releases are driven by git tags.
+                </p>
+
+                <div className="mb-4">
+                  <DiagramBoundary>
+                    <Suspense fallback={<StaticPlatformDiagrams />}>
+                      <AzurePlatformDiagram />
+                    </Suspense>
+                  </DiagramBoundary>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] mb-5">
+                  <div className="text-xs font-mono text-zinc-200 font-medium mb-1">
+                    <span className="text-emerald-400 font-semibold">Design Rationale: </span> Why one cluster per customer?
+                  </div>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Customers keep their data in their own region, with separate secrets, quotas and backups. Default-deny
+                    NetworkPolicies block cross-namespace traffic, and compute-heavy jobs run on their own node pool so
+                    they never starve the web tier. For a multi-tenant product the same tooling runs one shared
+                    cell instead: PostgreSQL row-level security per tenant, private endpoints, a workload identity per
+                    service, and new tenants onboarded as data, with no deploy.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/[0.06]">
+                {['Azure AKS', 'Bicep', 'ACR', 'Helm', 'GitHub Actions', 'HPA', 'KEDA', 'Key Vault', 'Workload Identity', 'Private Endpoints', 'NetworkPolicy', 'cert-manager'].map((tag) => (
                   <span key={tag} className="px-2 py-0.5 rounded text-[11px] font-mono bg-white/[0.04] text-zinc-400 border border-white/[0.06]">
                     {tag}
                   </span>
@@ -282,5 +353,54 @@ app.add_middleware(
         </div>
       </AnimatedSection>
     </section>
+  );
+}
+
+function StaticPlatformDiagrams() {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {/* Topology */}
+      <div className="rounded-xl bg-[#09090b] border border-white/[0.08] p-3.5 sm:p-4 font-mono text-[11px] leading-relaxed overflow-x-auto text-zinc-300 select-none">
+        <div className="text-[11px] text-zinc-400 uppercase tracking-wider mb-2 font-semibold flex items-center justify-between">
+          <span>Topology: One Stamp per Customer</span>
+          <span className="text-emerald-400">Bicep • Helm</span>
+        </div>
+        <div className="min-w-[440px] space-y-1 text-zinc-400">
+          <div className="text-zinc-200">
+            Bicep ──&gt; <span className="text-emerald-300">dev · staging · prod</span> parameter files
+          </div>
+          <div>├── Shared RG ── ACR · Log Analytics</div>
+          <div>└── Customer RG ── <span className="text-zinc-200">AKS</span> + VNet · Key Vault · Storage</div>
+          <div className="pl-6 text-[11px] text-zinc-400">three EU regions · one cluster per customer</div>
+          <div className="pl-6">namespace &lt;customer&gt;-&lt;env&gt; ── one Helm release</div>
+          <div className="pl-10 text-[11px] space-y-0.5">
+            <div>├── web ── HPA on CPU</div>
+            <div>├── compute jobs ── KEDA on queue backlog, own node pool</div>
+            <div>└── workers · MongoDB · Redis · PostgreSQL</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Release flow */}
+      <div className="rounded-xl bg-[#09090b] border border-white/[0.08] p-3.5 sm:p-4 font-mono text-[11px] leading-relaxed overflow-x-auto text-zinc-300 select-none">
+        <div className="text-[11px] text-zinc-400 uppercase tracking-wider mb-2 font-semibold flex items-center justify-between">
+          <span>Release Flow: Build Once, Promote by Digest</span>
+          <span className="text-emerald-400">GitHub Actions • ACR</span>
+        </div>
+        <div className="min-w-[440px] space-y-1 text-zinc-400">
+          <div>
+            <span className="text-amber-300">beta-x.y.z</span> ──&gt; build ──&gt; ACR ──&gt; <span className="text-zinc-200">dev</span> (automatic)
+          </div>
+          <div>
+            <span className="text-amber-300">rc-x.y.z</span> ───&gt; <span className="text-zinc-200">staging</span>
+          </div>
+          <div>
+            <span className="text-amber-300">vX.Y.Z</span> ─────&gt; <span className="text-zinc-200">prod</span>, pinned by image digest
+          </div>
+          <div className="pt-1">gate ── digest + DB migration head verified before deploy</div>
+          <div>prod ── runs the digests dev already ran, nothing rebuilt</div>
+        </div>
+      </div>
+    </div>
   );
 }

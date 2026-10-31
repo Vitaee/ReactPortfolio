@@ -21,10 +21,11 @@
 
 ### 1.1 `fastapi-observer` (Open Source PyPI Library)
 - **Package URL**: https://pypi.org/project/fastapi-observer/
-- **Install Command**: `pip install fastapi-observer`
+- **Install Command**: `pip install "fastapi-observer[all]"` (extras: `prometheus`, `otel`)
+- **Source & Docs**: https://github.com/Vitaee/FastapiObserver · https://vitaee.github.io/FastapiObserver/
 - **Role**: Author & Maintainer
 - **Problem Solved**: High-throughput FastAPI services frequently suffer from observability blind spots, where manual Prometheus or custom logging code adds boilerplate and latency to the request-response lifecycle.
-- **Architectural Solution**: Built an asynchronous, lightweight middleware library that hooks into Starlette/FastAPI's ASGI pipeline with zero-allocation metrics recording, route latency histograms, status code breakdown, and pluggable exporter interfaces.
+- **Architectural Solution**: One call, `install_observability(app)`, adds request middleware that writes one JSON log line per request (request ID, trace ID, method, path, status, duration), serves Prometheus metrics at `/metrics`, and sends OpenTelemetry traces over OTLP. Settings come from environment variables, and redaction presets (`strict`, `pci`, `gdpr`) mask sensitive fields and headers.
 
 ### 1.2 ARQH Swiss Logistics Real-Time Platform
 - **Role**: Senior Full Stack & Systems Engineer (2026 – Present)
@@ -40,7 +41,17 @@
 - **Trade-Off Rationale**:
   - Why CQRS over traditional CRUD: The 40:1 telemetry-to-query ratio would saturate relational table locks during peak dispatch hours. Separating read and write models eliminated lock contention and reduced query response times by 82%.
 
-### 1.3 Günsel Electric Vehicles — Digital Instrument Cluster (DIC)
+### 1.3 Multi-Region Azure AKS Platform & Release Pipeline (ARQH)
+- **Role**: Designed and built the Azure platform that ARQH products run on (2026 – Present)
+- **Topology**: One stamp per customer: a dedicated AKS cluster in the customer's operating region (three EU regions), with dev, staging and production as namespaces, each deployed as one Helm release.
+- **Infrastructure as Code**: Bicep at subscription scope with per-environment parameter files. A shared resource group holds Azure Container Registry and Log Analytics; each customer resource group holds AKS + VNet, Key Vault and Storage.
+- **Delivery**: GitHub Actions builds every service image into Azure Container Registry. Git tags drive releases: `beta-x.y.z` deploys to dev automatically, `rc-x.y.z` to staging, and stable `vX.Y.Z` to production, pinned by image digest. A release gate verifies the digest and the database migration head before deploying, and production runs the exact digests dev already ran; nothing is rebuilt.
+- **Scaling**: Horizontal Pod Autoscaler on the web tier, KEDA for queue-driven compute jobs, the cluster autoscaler on the workload node pool, and a dedicated tainted node pool for compute-heavy work.
+- **Isolation & Security**: Default-deny NetworkPolicies, per-namespace ResourceQuotas, Key Vault secrets synced through workload identity, and cert-manager TLS.
+- **Multi-Tenant Variant**: For a multi-tenant product, the same tooling runs one shared AKS cell instead: PostgreSQL row-level security per tenant, private endpoints for data services, a workload identity per service, and tenants onboarded as data with no deploy, DNS or certificate change.
+- **Observability & Recovery**: Container Insights into Log Analytics per region, and daily database backups to Blob Storage with 30-day retention.
+
+### 1.4 Günsel Electric Vehicles — Digital Instrument Cluster (DIC)
 - **Role**: Software Engineer (2021 – 2023)
 - **Location**: Nicosia, Cyprus
 - **Architecture**:
@@ -49,7 +60,7 @@
   - **CAN Bus Integration**: Implemented non-blocking SocketCAN listeners parsing real-time speed, state of charge (SoC), battery thermal management, and alert telematics.
   - **Deterministic Budget**: Maintained strict sub-16ms frame budget (60 FPS minimum) under heavy CPU loads with zero dynamic heap allocation in critical rendering loops to prevent memory fragmentation and system freezes.
 
-### 1.4 Deep Learning Autonomous Driving Perception (MTech Research)
+### 1.5 Deep Learning Autonomous Driving Perception (MTech Research)
 - **Institution**: Eastern Mediterranean University (2021 – 2024)
 - **Domain**: CARLA Autonomous Driving Simulator
 - **Research Topic**: Multi-camera sensor fusion and end-to-end deep convolutional perception under adverse environmental constraints (heavy rain, night driving, lens glare).
@@ -76,11 +87,11 @@
 - **PHP**: Modern PHP 8.x, Laravel, AWS Lambda Serverless Bref
 
 ### Infrastructure, Cloud & Tooling
-- **Orchestration & Containers**: Kubernetes (Multi-Pod Deployments, HPA, Ingress, ConfigMaps, Secrets), Docker, Docker Compose
-- **Cloud**: AWS (Lambda, API Gateway, S3, EC2, CloudWatch)
+- **Orchestration & Containers**: Kubernetes (Multi-Pod Deployments, HPA, KEDA, Cluster Autoscaler, Ingress, NetworkPolicy, ConfigMaps, Secrets), Helm, cert-manager, Docker, Docker Compose
+- **Cloud**: Azure (AKS, Container Registry, Bicep, Key Vault, Private Endpoints, Workload Identity, Log Analytics), AWS (Lambda, API Gateway, S3, EC2, CloudWatch)
 - **Messaging & Caching**: Redis (Pub/Sub, Caching, Streams), RabbitMQ
 - **Database Tools**: MongoDB Compass, pgAdmin, DBeaver
-- **CI/CD & DevOps**: GitHub Actions, GitLab CI, Multi-Environment isolation (Dev, Staging, Production), Zero-downtime rolling deploys
+- **CI/CD & DevOps**: GitHub Actions, GitLab CI, tag-driven releases (beta → dev, rc → staging, stable → production) promoted by ACR image digest, Multi-Environment isolation (Dev, Staging, Production), Zero-downtime rolling deploys
 - **Package Management & Tooling**: Bun.sh CLI, npm, pip, poetry, git
 
 ---
@@ -91,6 +102,7 @@
 *2026 – Present*
 - Leading distributed backend and infrastructure development for real-time logistics tracking across Switzerland.
 - Architecting Kubernetes multi-pod deployments and CQRS pipelines.
+- Built the multi-region Azure AKS platform behind ARQH products: per-customer clusters, Bicep for dev, staging and production, and GitHub Actions releases promoted by image digest.
 
 ### Full Stack Engineer — GenfoQuest (Izmir, Turkey)
 *2025 – 2026*

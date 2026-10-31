@@ -276,3 +276,12 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================
+   ARCHITECTURE DIAGRAM (React Flow)
+   ========================================== */
+/* Touch screens: React Flow sets touch-action: none on its pane, which traps
+   the page scroll; let swipes scroll the page and the diagram strip instead */
+.flow-touch .react-flow__pane {
+  touch-action: manipulation;
+}

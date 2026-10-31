@@ -48,7 +48,8 @@ function processCommand(cmd: string): string[] {
       return [
         '  Architecture : CQRS, Hexagonal (Ports & Adapters), TDD, DDD, Microservices',
         '  Languages    : Python (FastAPI, Django), TypeScript (Next.js, Hono.js), Bun CLI, C++, SQL',
-        '  Data & Queues: Kubernetes, Redis Pub/Sub, MongoDB (Mongo Compass), PostgreSQL',
+        '  Data & Queues: Redis Pub/Sub, MongoDB, PostgreSQL, RabbitMQ, Celery',
+        '  Cloud/DevOps : Azure (AKS, ACR, Bicep), Helm, KEDA, GitHub Actions, AWS Lambda',
         '  Standards    : AUTOSAR, MISRA Guidelines, Multi-Env (Dev/Stg/Prod), Docker',
       ];
 
@@ -81,6 +82,7 @@ function processCommand(cmd: string): string[] {
       return [
         '  📦 fastapi-observer — Open-source PyPI monitoring library for FastAPI',
         '  🇨🇭 ARQH Logistics   — CQRS, Kubernetes multi-pod scaling, Redis pub/sub',
+        '  ☁️ Azure Platform   — Multi-region AKS, Bicep, digest-promoted releases',
         '  🚗 Günsel EV DIC     — Safety-critical automotive cluster (AUTOSAR/MISRA)',
         '  🧠 CARLA Simulator  — MTech deep learning autonomous driving thesis',
       ];
@@ -261,7 +263,7 @@ export function Terminal({ isOpen, onClose }: TerminalProps) {
             className="w-3 h-3 rounded-full bg-green-500"
             aria-hidden="true"
           />
-          <span className="ml-3 text-xs text-zinc-500 select-none">
+          <span className="ml-3 text-xs text-zinc-400 select-none">
             can@portfolio:~$
           </span>
         </div>

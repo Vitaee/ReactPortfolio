@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-type DomainLens = 'all' | 'distributed' | 'automotive' | 'data';
+type DomainLens = 'all' | 'distributed' | 'automotive' | 'data' | 'cloud';
 
 interface ExperienceItem {
   title: string;
@@ -12,7 +12,7 @@ interface ExperienceItem {
   period: string;
   location: string;
   isCurrent?: boolean;
-  domain: ('distributed' | 'automotive' | 'data')[];
+  domain: Exclude<DomainLens, 'all'>[];
   challenge: string;
   architecture: string[];
   keyStack: string[];
@@ -29,24 +29,26 @@ export function Experience() {
       period: 'Mar 2026 – Present',
       location: 'Zurich, Switzerland',
       isCurrent: true,
-      domain: ['distributed', 'data'],
+      domain: ['distributed', 'data', 'cloud'],
       challenge:
-        'Architecting a real-time logistics and transport management dashboard serving Swiss regional transportation networks under high dispatch concurrency.',
+        'Building a real-time logistics and transport management dashboard for Swiss regional transportation networks, and the multi-region Azure infrastructure it runs on.',
       architecture: [
+        'Built the Azure platform behind ARQH products: a dedicated AKS cluster per customer across three EU regions, with dev, staging and prod defined in Bicep.',
+        'Automated delivery with GitHub Actions and ACR: beta, rc and stable git tags release to dev, staging and prod, and production runs the exact image digests that passed dev.',
+        'Scaled workloads with HPA, KEDA and the cluster autoscaler, and isolated customers with default-deny NetworkPolicies, ResourceQuotas and Key Vault secrets synced through workload identity.',
         'Implemented CQRS architecture segregating high-throughput vehicle telemetry commands from analytical dispatch queries.',
         'Engineered Hexagonal (Ports & Adapters) architecture decoupling third-party routing engines and distance matrices from core domain logic.',
-        'Orchestrated horizontal multi-pod backend microservices on Kubernetes with strict Dev, Staging, and Production environment parity.',
         'Designed region-partitioned MongoDB architecture, optimizing geo-spatial query latency across Swiss cantons.',
         'Integrated Redis Pub/Sub queue pipelines for sub-10ms event distribution to a React/TypeScript monorepo frontend.'
       ],
-      keyStack: ['Kubernetes', 'FastAPI', 'CQRS', 'Redis Pub/Sub', 'MongoDB Geo', 'TypeScript']
+      keyStack: ['Azure AKS', 'Bicep', 'GitHub Actions', 'FastAPI', 'CQRS', 'Redis Pub/Sub', 'MongoDB Geo', 'TypeScript']
     },
     {
       title: 'Full Stack Engineer',
       company: 'GenfoQuest Analytica',
       period: 'Sep 2025 – Mar 2026',
       location: 'İzmir, Türkiye',
-      domain: ['distributed', 'data'],
+      domain: ['distributed', 'data', 'cloud'],
       challenge:
         'Delivering production backends and cross-platform clients for sensitive patient-level genomics and single-cell analysis pipelines.',
       architecture: [
@@ -93,7 +95,7 @@ export function Experience() {
       company: 'Global Clients & Govt Projects',
       period: 'Mar 2022 – Aug 2024',
       location: 'Remote / Global',
-      domain: ['distributed', 'data'],
+      domain: ['distributed', 'data', 'cloud'],
       challenge:
         'Delivering mission-critical backend scaling, serverless migrations, and government cloud infrastructure across international contracts.',
       architecture: [
@@ -140,14 +142,14 @@ export function Experience() {
               <div className="flex items-center gap-2 mb-3">
                 <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
                 <span className="text-xs font-mono uppercase tracking-widest text-zinc-400">
-                  02 / Career Journey &amp; Engineering Decisions
+                  02 / Career
                 </span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-2">
-                Proven Track Record
+                Experience
               </h2>
               <p className="text-base text-zinc-400 font-normal">
-                Key architectural decisions, scaling challenges, and technical responsibilities.
+                What I owned and built in each role.
               </p>
             </div>
 
@@ -158,6 +160,7 @@ export function Experience() {
                 { id: 'distributed', label: 'Distributed & K8s' },
                 { id: 'automotive', label: 'Automotive & EV' },
                 { id: 'data', label: 'High-Throughput' },
+                { id: 'cloud', label: 'Cloud & DevOps' },
               ].map((lens) => (
                 <button
                   key={lens.id}
@@ -194,7 +197,7 @@ export function Experience() {
                         {exp.title}
                       </h3>
                       {exp.isCurrent && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
                           Current
                         </span>
                       )}
@@ -218,7 +221,7 @@ export function Experience() {
                 {/* Architectural Solutions */}
                 <div className="mb-6">
                   <div className="text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2 font-semibold">
-                    Architectural Decisions &amp; Delivery:
+                    What I built:
                   </div>
                   <ul className="space-y-2 text-xs sm:text-sm text-zinc-300 font-normal leading-relaxed">
                     {exp.architecture.map((item, idx) => (

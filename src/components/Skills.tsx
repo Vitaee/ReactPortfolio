@@ -1,5 +1,5 @@
 import { AnimatedSection } from '@/components/AnimatedSection';
-import { Layers, Terminal, Database, ShieldCheck } from 'lucide-react';
+import { Layers, Terminal, Database, Cloud } from 'lucide-react';
 
 interface SkillGroup {
   icon: React.ReactNode;
@@ -32,8 +32,7 @@ export function Skills() {
         "Python (FastAPI, Django, AsyncIO)",
         "TypeScript (React, Next.js, Hono.js)",
         "Runtimes: Bun.sh CLI & Node.js",
-        "MongoDB & Mongo Compass",
-        "C++ (Qt, QML, Embedded Systems)",
+        "C++ (Qt/QML, AUTOSAR & MISRA Guidelines)",
         "SQL (PL/SQL, PostgreSQL, Query Optimization)",
         "PHP (Laravel, Modern Serverless Bref)"
       ]
@@ -43,24 +42,24 @@ export function Skills() {
       category: "Data & Event Infrastructure",
       description: "High-throughput messaging, spatial partitioning, and caching layers.",
       skills: [
-        "Kubernetes Multi-Pod Scaling",
         "Redis Pub/Sub & Real-Time Queues",
-        "MongoDB & Mongo Compass (Geo-Spatial Sharding)",
+        "MongoDB (Geo-Spatial Queries, Region Partitioning)",
         "PostgreSQL & Concurrency Tuning",
         "RabbitMQ & Celery Async Workers"
       ]
     },
     {
-      icon: <ShieldCheck className="w-5 h-5 text-green-400" />,
-      category: "Cloud, DevOps & Standards",
-      description: "Environment isolation, automotive safety compliance, and automated deployment.",
+      icon: <Cloud className="w-5 h-5 text-green-400" />,
+      category: "Cloud, DevOps & Delivery",
+      description: "Infrastructure as code, isolated environments, and automated releases.",
       skills: [
+        "Azure (AKS, ACR, Bicep, Key Vault)",
+        "Multi-Region Clusters & Private Endpoints",
+        "Helm, HPA, KEDA & Cluster Autoscaler",
+        "GitHub Actions (Tag-Driven, Digest-Pinned)",
         "Multi-Env Pipelines (Dev / Staging / Prod)",
-        "AUTOSAR Automotive Framework",
-        "MISRA C++ Safety Guidelines",
-        "Docker & Container Orchestration",
-        "AWS (Lambda, Serverless, EC2)",
-        "GitHub Actions CI/CD Automation"
+        "Docker & Docker Compose",
+        "AWS (Lambda, Serverless, EC2)"
       ]
     }
   ];
@@ -75,15 +74,14 @@ export function Skills() {
             <div className="flex items-center gap-2 mb-3">
               <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
               <span className="text-xs font-mono uppercase tracking-widest text-zinc-400">
-                03 / Capabilities &amp; Architecture
+                03 / Stack
               </span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-3">
-              Engineering Disciplines
+              Skills
             </h2>
             <p className="text-base text-zinc-400 max-w-2xl font-normal leading-relaxed">
-              Curated capabilities spanning distributed systems, automotive functional safety,
-              and horizontal container scaling.
+              Distributed systems, Azure platform engineering and automotive software.
             </p>
           </div>
 
@@ -115,7 +113,7 @@ export function Skills() {
                         className="flex items-center justify-between px-3 py-2 rounded-lg bg-white/[0.02] border border-white/[0.05] text-xs font-mono text-zinc-200"
                       >
                         <span>{skill}</span>
-                        <span className="text-green-500/70 text-[10px]">●</span>
+                        <span className="text-green-500/70 text-[11px]">●</span>
                       </div>
                     ))}
                   </div>
