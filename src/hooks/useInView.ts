@@ -7,7 +7,7 @@ interface UseInViewOptions {
 }
 
 export function useInView(options: UseInViewOptions = {}): {
-  ref: RefObject<HTMLDivElement | null>;
+  ref: RefObject<HTMLDivElement>;
   isInView: boolean;
 } {
   const { threshold = 0.1, rootMargin = '0px', triggerOnce = true } = options;
