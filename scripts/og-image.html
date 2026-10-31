@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- Source for public/og-image.png, the 1200×630 link preview. To regenerate it, open this file in
+     Chrome or Brave, right-click the image and save it as public/og-image.png. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800&family=JetBrains+Mono:wght@400&display=block" rel="stylesheet" />
+  <style>
+    html, body { margin: 0; background: #09090b; }
+    canvas { display: block; width: 1200px; height: 630px; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="1200" height="630"></canvas>
+  <script>
+    const W = 1200, H = 630;
+    const ctx = document.getElementById('c').getContext('2d');
+    const NAME = 'Can İlgu';
+    const TITLE = 'Senior Software Engineer';
+    const DOMAIN = 'canilgu.dev';
+
+    function draw() {
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(0, 0, W, H);
+
+      // Same look as the site background (white dots, faint green lines), seeded so every render matches
+      let seed = 7;
+      const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const dots = Array.from({ length: 60 }, () => ({ x: rand() * W, y: rand() * H, r: 1.8 + rand() }));
+      for (let i = 0; i < dots.length; i++) {
+        for (let j = i + 1; j < dots.length; j++) {
+          const t = 1 - Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y) / 210;
+          if (t <= 0) continue;
+          ctx.strokeStyle = `rgba(34,197,94,${t * 0.3})`;
+          ctx.lineWidth = t * 0.8 + 0.4;
+          ctx.beginPath();
+          ctx.moveTo(dots[i].x, dots[i].y);
+          ctx.lineTo(dots[j].x, dots[j].y);
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = '#fff';
+      for (const d of dots) {
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Keeps the text side calm while the dots stay visible on the right
+      const fade = ctx.createLinearGradient(0, 0, W, 0);
+      fade.addColorStop(0, 'rgba(9,9,11,0.92)');
+      fade.addColorStop(0.5, 'rgba(9,9,11,0.6)');
+      fade.addColorStop(0.85, 'rgba(9,9,11,0)');
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#fff';
+      ctx.font = '800 116px Inter';
+      ctx.letterSpacing = '-3.5px';
+      ctx.fillText(NAME, 96, 312);
+
+      ctx.fillStyle = '#a1a1aa';
+      ctx.font = '400 44px Inter';
+      ctx.letterSpacing = '-0.4px';
+      ctx.fillText(TITLE, 98, 396);
+
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(101, 566, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#a1a1aa';
+      ctx.font = "400 26px 'JetBrains Mono'";
+      ctx.letterSpacing = '0px';
+      ctx.fillText(DOMAIN, 118, 575);
+    }
+
+    // Wait for the web fonts (including the latin-ext subset for "İ"), or the text falls back to a system font
+    window.addEventListener('load', () =>
+      Promise.all([
+        document.fonts.load('800 116px Inter', NAME),
+        document.fonts.load('400 44px Inter', TITLE),
+        document.fonts.load("400 26px 'JetBrains Mono'", DOMAIN),
+      ]).then(draw),
+    );
+  </script>
+</body>
+</html>
