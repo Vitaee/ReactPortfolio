@@ -24,7 +24,7 @@ export function Experience() {
 
   const experiences: ExperienceItem[] = [
     {
-      title: 'Sr. Full Stack & Systems Engineer',
+      title: 'Sr. Full Stack Engineer',
       company: 'ARQH',
       period: 'Mar 2026 – Present',
       location: 'Zurich, Switzerland',

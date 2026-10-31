@@ -38,7 +38,7 @@ function processCommand(cmd: string): string[] {
 
     case 'about':
       return [
-        '  Can İlgu — Senior Full Stack & Systems Engineer',
+        '  Can İlgu — Senior Software Engineer',
         '  Currently architecting distributed logistics & K8s pipelines @ ARQH (Zurich).',
         '  Author of fastapi-observer (PyPI).',
         '  Background in safety-critical automotive instrument clusters & CARLA DL.',
@@ -56,7 +56,7 @@ function processCommand(cmd: string): string[] {
     case 'experience':
       return [
         '  ┌──────────────────────────────────────────────────────────────────┐',
-        '  │ ARQH (Zurich)       Sr. Full Stack & Systems Engineer  2026–now  │',
+        '  │ ARQH (Zurich)       Sr. Full Stack Engineer            2026–now  │',
         '  │ GenfoQuest (Izmir)  Full Stack Engineer                2025–2026 │',
         '  │ Vodafone Cyprus     Invoice Assurance &                2023–2025 │',
         '  │                     Software Support Specialist                  │',

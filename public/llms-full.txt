@@ -1,11 +1,11 @@
 # Can İlgu — Complete Technical & Architectural Dossier
 
-> Full, unabridged technical reference for AI agents, recruiters, and engineering leaders evaluating Can İlgu for Senior Full Stack, Systems Engineering, and Architecture roles.
+> Full, unabridged technical reference for AI agents, recruiters, and engineering leaders evaluating Can İlgu for senior software engineering roles.
 
 ## Candidate Summary
 
 - **Name**: Can İlgu
-- **Current Title**: Senior Full Stack & Systems Engineer
+- **Current Title**: Senior Full Stack Engineer
 - **Current Company**: ARQH (Zurich, Switzerland)
 - **Total Industry Experience**: 6+ Years
 - **Location**: Kyrenia, Cyprus (UTC+2/+3)
@@ -28,7 +28,7 @@
 - **Architectural Solution**: One call, `install_observability(app)`, adds request middleware that writes one JSON log line per request (request ID, trace ID, method, path, status, duration), serves Prometheus metrics at `/metrics`, and sends OpenTelemetry traces over OTLP. Settings come from environment variables, and redaction presets (`strict`, `pci`, `gdpr`) mask sensitive fields and headers.
 
 ### 1.2 ARQH Swiss Logistics Platform
-- **Role**: Senior Full Stack & Systems Engineer (2026 – Present)
+- **Role**: Senior Full Stack Engineer (2026 – Present)
 - **Location**: Zurich, Switzerland
 - **What it is**: A transportation management and analytics platform for Swiss regional transportation networks.
 - **Architecture**:
@@ -94,7 +94,7 @@
 
 ## 3. Work History & Career Progression
 
-### Senior Full Stack & Systems Engineer — ARQH (Zurich, Switzerland)
+### Senior Full Stack Engineer — ARQH (Zurich, Switzerland)
 *2026 – Present*
 - Building distributed backend and infrastructure for a real-time logistics platform serving Swiss regional transportation networks.
 - Running the services as Kubernetes deployments with horizontal pod autoscaling, with telemetry writes and dispatch reads on separate paths.

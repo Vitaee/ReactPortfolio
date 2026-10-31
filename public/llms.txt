@@ -1,4 +1,4 @@
-# Can İlgu — Senior Full Stack & Systems Engineer
+# Can İlgu — Senior Software Engineer
 
 > I'm Can İlgu, a software engineer with 6+ years of experience. At ARQH in Zurich I built the multi-region Azure platform the company's products run on, with one AKS cluster per customer. I also build and maintain the full stack of a logistics dashboard for Swiss regional transport networks. Before ARQH I spent two years on safety-critical instrument-cluster software at Günsel Electric Vehicles, worked on billing systems at Vodafone Northern Cyprus and built production backends for GenfoQuest, a genomics startup. I wrote and maintain the open-source `fastapi-observer` library on PyPI. I'm based in Kyrenia, Cyprus (UTC+2/+3) and open to remote work worldwide or relocation to the EU or UK.
 
@@ -21,7 +21,7 @@
 
 ## Professional Experience
 
-- **ARQH (Zurich, Switzerland)** — *Senior Full Stack & Systems Engineer (2026 – Present)*: Building distributed logistics backends for Swiss regional transportation networks, and the multi-region Azure AKS platform they run on (Bicep, GitHub Actions, digest-pinned releases).
+- **ARQH (Zurich, Switzerland)** — *Senior Full Stack Engineer (2026 – Present)*: Building distributed logistics backends for Swiss regional transportation networks, and the multi-region Azure AKS platform they run on (Bicep, GitHub Actions, digest-pinned releases).
 - **GenfoQuest Analytica (Izmir, Turkey)** — *Full Stack Engineer (2025 – 2026)*: Built three secure production backends for patient-level genomics data, and created and open-sourced `fastapi-observer`.
 - **Vodafone Northern Cyprus** — *Invoice Assurance & Software Support Specialist (2023 – 2025)*: Tuned SQL queries in the billing systems and ran compliance checks so campaigns and tariffs matched the invoice assurance system.
 - **Günsel Electric Vehicles** — *Software Engineer (2021 – 2023)*: Built safety-critical digital instrument cluster software, following MISRA C++ guidelines and AUTOSAR-style layering.

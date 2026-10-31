@@ -1,5 +1,5 @@
 // Plain-text candidate summary copied by the hero button and the command menu
-export const RECRUITER_SNAPSHOT = `CAN İLGU — SENIOR FULL STACK & SYSTEMS ENGINEER
+export const RECRUITER_SNAPSHOT = `CAN İLGU — SENIOR SOFTWARE ENGINEER
 • Current: Sr. Full Stack Engineer @ ARQH (Zurich, Switzerland)
 • Experience: 6+ Years (Distributed Backends, Azure/AKS Platforms, Automotive Embedded)
 • Core Stack: Python (FastAPI, Django), TypeScript (Next.js, React, Hono.js), Bun.sh, MongoDB, Redis, K8s, C++ (Qt/MISRA)

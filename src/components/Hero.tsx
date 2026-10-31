@@ -49,7 +49,7 @@ export function Hero() {
 
         {/* Subtitle */}
         <p className="text-xl sm:text-2xl md:text-3xl text-zinc-400 font-normal tracking-tight mb-6">
-          Senior Full Stack &amp; Systems Engineer
+          Senior Software Engineer
         </p>
 
         {/* Impact Bio */}
