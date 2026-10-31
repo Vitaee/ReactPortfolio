@@ -27,7 +27,7 @@ export function Education() {
             <div className="flex items-center gap-2 mb-3">
               <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
               <span className="text-xs font-mono uppercase tracking-widest text-zinc-400">
-                04 / Academic Foundation
+                04 / Degrees
               </span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-2">Education</h2>
@@ -54,7 +54,7 @@ export function Education() {
                     </div>
                     <div className="sm:text-right font-mono text-xs text-zinc-400 shrink-0">
                       <p>{edu.period}</p>
-                      <p className="text-zinc-500 text-[11px]">{edu.location}</p>
+                      <p className="text-zinc-400 text-[11px]">{edu.location}</p>
                     </div>
                   </div>
                   {edu.thesis && (

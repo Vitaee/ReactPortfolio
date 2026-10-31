@@ -41,12 +41,12 @@ export function Contact() {
           <div className="flex items-center justify-center gap-2 mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
             <span className="text-xs font-mono uppercase tracking-widest text-zinc-400">
-              06 / Get In Touch
+              06 / Contact
             </span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-3">
-            Let's Discuss Systems &amp; Architecture
+            Get in touch
           </h2>
           <p className="text-base text-zinc-400 max-w-xl mx-auto mb-10 font-normal leading-relaxed">
             Open to senior engineering roles, distributed architecture advisory, and technical consulting.
@@ -70,7 +70,7 @@ export function Contact() {
                     <div className="text-xs font-mono text-zinc-400">{item.subtitle}</div>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 text-xs font-mono text-zinc-500 group-hover:text-zinc-300 transition-colors">
+                <div className="flex items-center gap-1 text-xs font-mono text-zinc-400 group-hover:text-zinc-300 transition-colors">
                   <span>{item.actionText}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </div>

@@ -11,14 +11,14 @@ export function Recommendations() {
             <div className="flex items-center gap-2 mb-3">
               <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
               <span className="text-xs font-mono uppercase tracking-widest text-zinc-400">
-                05 / Verified Social Proof &amp; Endorsements
+                05 / Endorsement
               </span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-2">
-              Academic &amp; Executive References
+              References
             </h2>
             <p className="text-sm text-zinc-400 font-normal">
-              Validated references from premier European research faculties.
+              Academic recommendation from University College London.
             </p>
           </div>
 
@@ -65,7 +65,7 @@ export function Recommendations() {
                 "Can demonstrates exceptional technical maturity, architectural aptitude, and disciplined systems problem-solving across distributed software engineering."
               </blockquote>
               <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-                <span>Verified Academic Recommendation • University College London</span>
+                <span>Recommendation letter • University College London</span>
                 <span className="text-emerald-400 font-medium">Available on Request</span>
               </div>
             </div>

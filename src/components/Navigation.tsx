@@ -16,9 +16,9 @@ interface NavigationProps {
 }
 
 const navLinks = [
-  { href: '#systems', label: 'Systems & Architecture' },
+  { href: '#systems', label: 'Work' },
   { href: '#experience', label: 'Experience' },
-  { href: '#skills', label: 'Capabilities' },
+  { href: '#skills', label: 'Skills' },
   { href: '#recommendations', label: 'References' },
   { href: '#contact', label: 'Contact' },
 ];
@@ -84,7 +84,7 @@ export function Navigation({ onOpenCommandMenu, onOpenTerminal }: NavigationProp
           >
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
             <span>can.ilgu</span>
-            <span className="text-zinc-600 text-xs">/ sys</span>
+            <span className="text-zinc-400 text-xs">/ sys</span>
           </a>
 
           {/* Desktop Navigation */}
@@ -118,7 +118,7 @@ export function Navigation({ onOpenCommandMenu, onOpenTerminal }: NavigationProp
             >
               <Search className="w-3.5 h-3.5 text-zinc-400" />
               <span className="hidden sm:inline text-zinc-300">Command</span>
-              <kbd className="px-1.5 py-0.5 rounded text-[10px] bg-white/[0.08] border border-white/[0.1] text-zinc-400">
+              <kbd className="px-1.5 py-0.5 rounded text-[11px] bg-white/[0.08] border border-white/[0.1] text-zinc-400">
                 ⌘K
               </kbd>
             </button>
@@ -177,7 +177,7 @@ export function Navigation({ onOpenCommandMenu, onOpenTerminal }: NavigationProp
                       <Search className="w-3.5 h-3.5 text-zinc-400" />
                       Command Palette
                     </span>
-                    <span className="font-mono text-zinc-500 text-[10px]">⌘K</span>
+                    <span className="font-mono text-zinc-400 text-[11px]">⌘K</span>
                   </button>
 
                   <button
@@ -192,7 +192,7 @@ export function Navigation({ onOpenCommandMenu, onOpenTerminal }: NavigationProp
                       <TerminalIcon className="w-3.5 h-3.5 text-green-400" />
                       Hacker Terminal
                     </span>
-                    <span className="font-mono text-zinc-500 text-[10px]">`</span>
+                    <span className="font-mono text-zinc-400 text-[11px]">`</span>
                   </button>
                 </div>
               </SheetContent>
