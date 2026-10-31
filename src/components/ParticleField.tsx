@@ -5,7 +5,6 @@ interface Node {
   y: number;
   vx: number;
   vy: number;
-  cruise: number;
   radius: number;
 }
 
@@ -16,21 +15,20 @@ function getNodeCount(w: number): number {
 }
 
 const CONNECTION_DISTANCE = 210;
-const MOUSE_RADIUS = 220;
-const MOUSE_FORCE = 0.018;
+const HIGHLIGHT_RADIUS = 220; // lines between dots this close to the cursor get brighter
+const LINE_OPACITY = 0.2; // always-visible network
+const HIGHLIGHT_OPACITY = 0.6; // lines right at the cursor
 const BASE_SPEED = 0.25;
-const SPEED_RETURN = 0.02; // per-frame pull back to cruise speed after the cursor speeds a node up
 const ACCENT = { r: 34, g: 197, b: 94 };
 
 function createNode(w: number, h: number): Node {
   const angle = Math.random() * Math.PI * 2;
-  const cruise = BASE_SPEED * (0.6 + Math.random() * 0.8); // 0.15–0.35px per 60 Hz frame
+  const speed = BASE_SPEED * (0.6 + Math.random() * 0.8); // 0.15–0.35px per 60 Hz frame
   return {
     x: Math.random() * w,
     y: Math.random() * h,
-    vx: Math.cos(angle) * cruise,
-    vy: Math.sin(angle) * cruise,
-    cruise,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
     radius: Math.random() * 1 + 1.8, // 1.8–2.8px
   };
 }
@@ -76,7 +74,7 @@ export function ParticleField() {
 
     setSize();
 
-    // Mouse only: taps fire mouse events too and left a permanent attractor on phones
+    // Mouse only: taps fire pointer events too and would leave the highlight stuck at the last tap on phones
     const onMove = (e: PointerEvent) => {
       mouseRef.current = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null;
     };
@@ -91,26 +89,9 @@ export function ParticleField() {
       // Reduce Motion gets a half-speed drift instead of a frozen frame.
       const dt = (Math.min(Math.max(now - last, 0), 50) / 16.667) * (prefersReduced ? 0.5 : 1);
       last = now;
-      const mouse = mouseRef.current;
 
+      // Dots drift on their own; the cursor never moves them
       for (const n of nodes) {
-        // Mouse attraction
-        if (mouse) {
-          const dx = mouse.x - n.x;
-          const dy = mouse.y - n.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < MOUSE_RADIUS && dist > 1) {
-            n.vx += (dx / dist) * MOUSE_FORCE * dt;
-            n.vy += (dy / dist) * MOUSE_FORCE * dt;
-          }
-        }
-
-        // Ease back to cruise speed (plain damping stalled every node at a crawl)
-        const speed = Math.sqrt(n.vx * n.vx + n.vy * n.vy) || 1e-6;
-        const k = 1 + ((n.cruise - speed) / speed) * Math.min(SPEED_RETURN * dt, 1);
-        n.vx *= k;
-        n.vy *= k;
-
         n.x += n.vx * dt;
         n.y += n.vy * dt;
 
@@ -121,7 +102,7 @@ export function ParticleField() {
         if (n.y > h + 30) n.y = -30;
       }
 
-      draw(ctx, w, h, nodes, mouse);
+      draw(ctx, w, h, nodes, mouseRef.current);
       rafRef.current = requestAnimationFrame(tick);
     };
 
@@ -156,43 +137,30 @@ function draw(
   ctx.clearRect(0, 0, w, h);
   const { r, g, b } = ACCENT;
 
-  // --- Connection lines (the network) ---
+  // --- Connection lines: always faintly visible, brighter near the cursor ---
   ctx.lineCap = 'round';
   for (let i = 0; i < nodes.length; i++) {
     for (let j = i + 1; j < nodes.length; j++) {
       const dx = nodes[i].x - nodes[j].x;
       const dy = nodes[i].y - nodes[j].y;
       const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist >= CONNECTION_DISTANCE) continue;
 
-      if (dist < CONNECTION_DISTANCE) {
-        const t = 1 - dist / CONNECTION_DISTANCE;
-        // Smooth fade — visible network, graceful cutoff at max distance
-        const alpha = t * 0.45;
-        ctx.beginPath();
-        ctx.moveTo(nodes[i].x, nodes[i].y);
-        ctx.lineTo(nodes[j].x, nodes[j].y);
-        ctx.strokeStyle = `rgba(${r},${g},${b},${alpha})`;
-        ctx.lineWidth = t * 0.8 + 0.4; // 0.4–1.2px, thicker when closer
-        ctx.stroke();
+      let near = 0;
+      if (mouse) {
+        const mx = (nodes[i].x + nodes[j].x) / 2 - mouse.x;
+        const my = (nodes[i].y + nodes[j].y) / 2 - mouse.y;
+        near = Math.max(0, 1 - Math.sqrt(mx * mx + my * my) / HIGHLIGHT_RADIUS);
       }
-    }
-  }
 
-  // --- Mouse connection web ---
-  if (mouse) {
-    for (const n of nodes) {
-      const dx = mouse.x - n.x;
-      const dy = mouse.y - n.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < MOUSE_RADIUS) {
-        const t = 1 - dist / MOUSE_RADIUS;
-        ctx.beginPath();
-        ctx.moveTo(mouse.x, mouse.y);
-        ctx.lineTo(n.x, n.y);
-        ctx.strokeStyle = `rgba(${r},${g},${b},${t * 0.3})`;
-        ctx.lineWidth = 0.5;
-        ctx.stroke();
-      }
+      const t = 1 - dist / CONNECTION_DISTANCE;
+      const opacity = LINE_OPACITY + (HIGHLIGHT_OPACITY - LINE_OPACITY) * near;
+      ctx.beginPath();
+      ctx.moveTo(nodes[i].x, nodes[i].y);
+      ctx.lineTo(nodes[j].x, nodes[j].y);
+      ctx.strokeStyle = `rgba(${r},${g},${b},${t * opacity})`;
+      ctx.lineWidth = t * 0.8 + 0.4; // 0.4–1.2px, thicker when closer
+      ctx.stroke();
     }
   }
 
