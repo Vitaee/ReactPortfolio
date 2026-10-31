@@ -36,10 +36,10 @@ export function Experience() {
         'Built the Azure platform behind ARQH products: a dedicated AKS cluster per customer across three EU regions, with dev, staging and prod defined in Bicep.',
         'Automated delivery with GitHub Actions and ACR: beta, rc and stable git tags release to dev, staging and prod, and production runs the exact image digests that passed dev.',
         'Scaled workloads with HPA, KEDA and the cluster autoscaler, and isolated customers with default-deny NetworkPolicies, ResourceQuotas and Key Vault secrets synced through workload identity.',
-        'Implemented CQRS architecture segregating high-throughput vehicle telemetry commands from analytical dispatch queries.',
-        'Engineered Hexagonal (Ports & Adapters) architecture decoupling third-party routing engines and distance matrices from core domain logic.',
+        'Kept vehicle telemetry writes and dispatch reads on separate paths.',
+        'Put the third-party routing and distance-matrix providers behind interfaces so they can be swapped.',
         'Designed region-partitioned MongoDB architecture, optimizing geo-spatial query latency across Swiss cantons.',
-        'Integrated Redis Pub/Sub queue pipelines for sub-10ms event distribution to a React/TypeScript monorepo frontend.'
+        'Integrated Redis Pub/Sub for real-time event processing, feeding a large-scale React/TypeScript monorepo frontend.'
       ],
       keyStack: ['Azure AKS', 'Bicep', 'GitHub Actions', 'FastAPI', 'CQRS', 'Redis Pub/Sub', 'MongoDB Geo', 'TypeScript']
     },
@@ -52,7 +52,7 @@ export function Experience() {
       challenge:
         'Delivering production backends and cross-platform clients for sensitive patient-level genomics and single-cell analysis pipelines.',
       architecture: [
-        'Architected three secure backend applications prioritizing strict asynchronous execution, type safety, and HIPAA/GDPR-aligned data isolation.',
+        'Architected three secure backend applications prioritizing strict asynchronous execution, type safety, and high security for patient-level data.',
         'Created and open-sourced fastapi-observer to standardize structured logging, latency profiling, and Prometheus metric scraping across internal services.',
         'Developed full-stack feature sets: a Kotlin mobile client for deep learning hair follicle analysis and a React SPA for single-cell genomics visualization.',
         'Built automated GitHub Actions CI/CD deployment pipelines with containerized Docker Compose stacks.'
@@ -60,19 +60,19 @@ export function Experience() {
       keyStack: ['FastAPI', 'Python', 'React', 'Kotlin', 'Docker', 'CI/CD Pipelines']
     },
     {
-      title: 'Invoice Assurance & Software Specialist',
+      title: 'Invoice Assurance & Software Support Specialist',
       company: 'Vodafone Northern Cyprus',
       period: 'Sep 2023 – Sep 2025',
       location: 'Nicosia, Cyprus',
       domain: ['data'],
       challenge:
-        'Auditing and maintaining high-throughput telecom billing engines processing millions of invoice transactions monthly.',
+        'Auditing and maintaining the telecom billing systems behind the monthly billing cycle.',
       architecture: [
         'Refactored and tuned complex PL/SQL stored procedures and Oracle query execution plans to eliminate latency bottlenecks during monthly billing cycles.',
-        'Designed automated compliance checks ensuring campaigns and dynamic tariffs operated with zero discrepancy against invoice assurance protocols.',
+        'Designed and ran compliance checks so campaigns and tariffs matched the invoice assurance system.',
         'Maintained and engineered Value-Added Services (VAS) software integrations spanning Oracle, Java, and Python background tasks.'
       ],
-      keyStack: ['Oracle PL/SQL', 'Java', 'Python', 'High-Concurrency DB', 'Linux Bash']
+      keyStack: ['Oracle PL/SQL', 'Java', 'Python', 'Linux Bash']
     },
     {
       title: 'Software Engineer (Promoted from Intern)',
@@ -81,11 +81,11 @@ export function Experience() {
       location: 'Cyprus',
       domain: ['automotive'],
       challenge:
-        'Engineering hard-realtime, fail-safe Digital Instrument Cluster (DIC) and In-Vehicle Infotainment (IVI) software for electric vehicles.',
+        'Engineering safety-critical Digital Instrument Cluster (DIC) and In-Vehicle Infotainment (IVI) software for electric vehicles.',
       architecture: [
-        'Aligned software modules with AUTOSAR layered architecture and MISRA C++ guidelines to guarantee deterministic execution and passenger safety.',
-        'Implemented responsive, hardware-accelerated instrument cluster UI in Qt/QML with C++ backend parsing vehicle CAN-bus signals.',
-        'Conducted technical evaluations and code audits of Tier-1 embedded device suppliers for in-vehicle hardware integration.',
+        'Followed MISRA C++ guidelines in a software design layered like AUTOSAR.',
+        'Built the instrument cluster UI in Qt/QML, showing CAN-bus vehicle signals and keeping the UI at 60 fps.',
+        'Reviewed technical proposals from Tier-1 embedded device and software suppliers.',
         'Led software task decomposition and agile sprint planning within the core vehicle electronics engineering team.'
       ],
       keyStack: ['Qt/QML', 'C++', 'AUTOSAR', 'MISRA Guidelines', 'CAN-Bus', 'Python']
@@ -97,7 +97,7 @@ export function Experience() {
       location: 'Remote / Global',
       domain: ['distributed', 'data', 'cloud'],
       challenge:
-        'Delivering mission-critical backend scaling, serverless migrations, and government cloud infrastructure across international contracts.',
+        'Part-time contracts alongside full-time roles: backend scaling, a serverless migration and a government web application.',
       architecture: [
         'Bluedot (AWS / Serverless): Migrated legacy monolith to AWS Lambda using Bref CLI and Serverless Framework, reducing API latency and hosting overhead.',
         'ArabanaGelsin (Django REST): Scaled high-traffic automotive marketplace backend with Redis caching, Celery async task workers, and PostgreSQL.',

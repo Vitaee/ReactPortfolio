@@ -1,14 +1,14 @@
 # Can İlgu — Senior Full Stack & Systems Engineer
 
-> Senior Systems & Full Stack Engineer with 6+ years of experience architecting distributed logistics pipelines, multi-region Azure Kubernetes (AKS) platforms, and safety-critical automotive embedded software. Published open-source author of `fastapi-observer` on PyPI. Based in Kyrenia, Cyprus (UTC+3); open to remote global contracts and EU/UK relocation.
+> Senior Systems & Full Stack Engineer with 6+ years of experience architecting distributed logistics pipelines, multi-region Azure Kubernetes (AKS) platforms, and safety-critical automotive embedded software. Published open-source author of `fastapi-observer` on PyPI. Based in Kyrenia, Cyprus (UTC+2/+3); open to remote global contracts and EU/UK relocation.
 
 ## Flagship Systems & Architecture
 
 - [fastapi-observer](https://pypi.org/project/fastapi-observer/): One-call observability for FastAPI (`install_observability(app)`): JSON request logs with request IDs, Prometheus metrics and OpenTelemetry traces, with sensitive data redacted by default. Published on PyPI; source at https://github.com/Vitaee/FastapiObserver.
-- [ARQH Swiss Logistics Engine](https://canilgu.dev/#systems): Distributed real-time logistics infrastructure handling thousands of daily freight movements. Implements CQRS (Command Query Responsibility Segregation), Redis Pub/Sub low-latency event buses (<10ms UI sync), and Kubernetes multi-pod horizontal pod autoscaling.
+- [ARQH Swiss Logistics Platform](https://canilgu.dev/#systems): Real-time transportation management and analytics platform for Swiss regional transportation networks. FastAPI microservices on Kubernetes with horizontal pod autoscaling; vehicle telemetry writes and dispatch reads on separate paths; Redis Pub/Sub for real-time event processing; region-partitioned MongoDB with geo-spatial queries across cantons.
 - [Multi-Region Azure AKS Platform](https://canilgu.dev/#systems): Per-customer AKS clusters across three EU regions, provisioned with Bicep for dev, staging and production. GitHub Actions builds images into Azure Container Registry; beta, rc and stable git tags release to dev, staging and production, and production runs the exact image digests that passed dev. HPA, KEDA and cluster autoscaling, default-deny NetworkPolicies, and Key Vault secrets through workload identity.
-- [Günsel Electric Vehicles Driver Information Cluster](https://canilgu.dev/#systems): Safety-critical in-vehicle digital instrument cluster (DIC) engineered in C++ / Qt / QML, compliant with AUTOSAR frameworks and MISRA C++ automotive standards within a deterministic sub-16ms frame budget.
-- [CARLA Autonomous Driving Deep Learning Perception](https://canilgu.dev/#systems): MTech thesis research developing end-to-end multi-camera deep neural perception models evaluated under extreme weather conditions in CARLA Simulator.
+- [Günsel Electric Vehicles Digital Instrument Cluster](https://canilgu.dev/#systems): Safety-critical digital instrument cluster (DIC) software in C++ / Qt / QML for electric vehicles, following MISRA C++ guidelines in a design layered like AUTOSAR, with the UI kept at 60 fps.
+- [Autonomous Driving with Deep Learning in CARLA](https://canilgu.dev/#systems): MTech thesis that implemented and evaluated an end-to-end deep learning driving model in the CARLA simulator, in bad weather and at busy intersections.
 
 ## Core Technical Proficiencies
 
@@ -21,11 +21,11 @@
 
 ## Professional Experience
 
-- **ARQH (Zurich, Switzerland)** — *Senior Full Stack & Systems Engineer (2026 – Present)*: Leading distributed logistics backends, real-time fleet synchronization across Swiss transport corridors, and the multi-region Azure AKS platform they run on (Bicep, GitHub Actions, digest-pinned releases).
-- **GenfoQuest (Izmir, Turkey)** — *Full Stack Engineer (2025 – 2026)*: Architected scalable web applications and microservices.
-- **Vodafone Northern Cyprus** — *Invoice & Software Specialist (2023 – 2025)*: Automated high-volume billing verification pipelines and enterprise billing software.
-- **Günsel Electric Vehicles** — *Software Engineer (2021 – 2023)*: Engineered safety-critical digital instrument clusters adhering to AUTOSAR and MISRA C++.
-- **International Contractor & Open Source** — *Engineer (2020 – 2024)*: Built serverless architectures (AWS Bref), ML devops pipelines, and published `fastapi-observer`.
+- **ARQH (Zurich, Switzerland)** — *Senior Full Stack & Systems Engineer (2026 – Present)*: Building distributed logistics backends for Swiss regional transportation networks, and the multi-region Azure AKS platform they run on (Bicep, GitHub Actions, digest-pinned releases).
+- **GenfoQuest Analytica (Izmir, Turkey)** — *Full Stack Engineer (2025 – 2026)*: Built three secure production backends for patient-level genomics data, and created and open-sourced `fastapi-observer`.
+- **Vodafone Northern Cyprus** — *Invoice Assurance & Software Support Specialist (2023 – 2025)*: Tuned SQL queries in the billing systems and ran compliance checks so campaigns and tariffs matched the invoice assurance system.
+- **Günsel Electric Vehicles** — *Software Engineer (2021 – 2023)*: Built safety-critical digital instrument cluster software, following MISRA C++ guidelines and AUTOSAR-style layering.
+- **Independent Contractor** — *Part-time, alongside full-time roles (2020 – 2024)*: Built serverless APIs (AWS Lambda with Bref), Django backends and ML DevOps pipelines.
 
 ## Academic Background & Endorsements
 

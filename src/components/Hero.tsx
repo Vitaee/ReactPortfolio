@@ -38,7 +38,7 @@ export function Hero() {
 
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.06] text-[11px] font-mono text-zinc-400">
             <MapPin className="w-3 h-3 text-emerald-400" />
-            <span>Cyprus (UTC+3) • Open to Remote &amp; Relocation</span>
+            <span>Cyprus (UTC+2/+3) • Open to Remote &amp; Relocation</span>
           </div>
         </div>
 
@@ -55,7 +55,7 @@ export function Hero() {
         {/* Impact Bio */}
         <p className="text-base sm:text-lg text-zinc-400 mb-10 leading-relaxed max-w-2xl mx-auto font-normal">
           6+ years building resilient software — from safety-critical electric vehicle instrument clusters
-          under MISRA/AUTOSAR to geo-partitioned distributed logistics platforms serving Swiss transportation networks.
+          (MISRA and AUTOSAR practices) to distributed logistics platforms serving Swiss transportation networks.
           Specialized in event-driven backends, multi-region Azure platforms (AKS, Bicep, tag-driven releases), and open-source tooling.
         </p>
 

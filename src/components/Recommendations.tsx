@@ -1,4 +1,4 @@
-import { UserCheck, Mail, FileCheck } from 'lucide-react';
+import { UserCheck, FileCheck } from 'lucide-react';
 import { AnimatedSection } from '@/components/AnimatedSection';
 
 export function Recommendations() {
@@ -49,21 +49,10 @@ export function Recommendations() {
                   <FileCheck className="w-3.5 h-3.5" />
                   <span>Request Official Letter</span>
                 </a>
-                <a
-                  href="mailto:p.treleaven@ucl.ac.uk"
-                  className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono text-zinc-300 bg-white/[0.03] border border-white/[0.08] hover:bg-white/[0.06] transition-all cursor-pointer"
-                >
-                  <Mail className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>Contact UCL Faculty</span>
-                </a>
               </div>
             </div>
 
-            {/* Quote / Endorsement Highlight */}
             <div className="pt-6">
-              <blockquote className="text-sm text-zinc-300 italic font-normal leading-relaxed border-l-2 border-white/[0.1] pl-4 mb-3">
-                "Can demonstrates exceptional technical maturity, architectural aptitude, and disciplined systems problem-solving across distributed software engineering."
-              </blockquote>
               <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
                 <span>Recommendation letter • University College London</span>
                 <span className="text-emerald-400 font-medium">Available on Request</span>

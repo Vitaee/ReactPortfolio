@@ -7,5 +7,5 @@ export const RECRUITER_SNAPSHOT = `CAN İLGU — SENIOR FULL STACK & SYSTEMS ENG
 • Architecture: CQRS, Hexagonal (Ports & Adapters), TDD, Domain Architecture, Multi-Env (Dev/Stg/Prod)
 • Open Source: Author of fastapi-observer (Published on PyPI)
 • Education: MTech in Information Technology (CARLA Autonomous Driving DL Thesis), BSc Software Eng
-• Location: Kyrenia, Cyprus (UTC+3) | Availability: Open to Remote Global & EU/UK Relocation
+• Location: Kyrenia, Cyprus (UTC+2/+3) | Availability: Open to Remote Global & EU/UK Relocation
 • Contact: canilguu@gmail.com | github.com/Vitaee | linkedin.com/in/can-ilgu-657730198`;

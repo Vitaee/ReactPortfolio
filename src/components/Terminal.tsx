@@ -57,8 +57,9 @@ function processCommand(cmd: string): string[] {
       return [
         '  ┌──────────────────────────────────────────────────────────────────┐',
         '  │ ARQH (Zurich)       Sr. Full Stack & Systems Engineer  2026–now  │',
-        '  │ GenfoQuest (Izmir)  Full Stack Engineer               2025–2026 │',
-        '  │ Vodafone Cyprus     Invoice & Software Specialist      2023–2025 │',
+        '  │ GenfoQuest (Izmir)  Full Stack Engineer                2025–2026 │',
+        '  │ Vodafone Cyprus     Invoice Assurance &                2023–2025 │',
+        '  │                     Software Support Specialist                  │',
         '  │ Günsel EV (Cyprus)  Software Engineer (DIC/AUTOSAR)    2021–2023 │',
         '  │ Global Contractor   Serverless, ML DevOps, Trade Govt  2022–2024 │',
         '  │ Early Career        Scraping, OAuth2, Mobile APIs      2020–2022 │',

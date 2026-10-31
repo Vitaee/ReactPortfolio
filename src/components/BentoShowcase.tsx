@@ -156,7 +156,7 @@ install_observability(app)
                 </div>
 
                 <p className="text-sm text-zinc-400 leading-relaxed mb-5 font-normal">
-                  High-throughput transportation analytics and regional dispatch architecture powering Swiss regional logistics networks.
+                  Transportation management and analytics platform for Swiss regional logistics networks.
                 </p>
 
                 {/* Visual Architecture Topology Box */}
@@ -174,9 +174,10 @@ install_observability(app)
                         ↓ <span className="text-zinc-100 font-semibold">[Kubernetes Pod Cluster]</span> <span className="text-zinc-400">(FastAPI Multi-Pod)</span>
                       </div>
                       <div className="pl-3 text-zinc-400 space-y-0.5 text-[11px]">
-                        <div>├── <span className="text-amber-300 font-semibold">CQRS Command:</span> Telemetry ingest ──&gt; <span className="text-green-400">[Redis Pub/Sub]</span> ──(&lt;10ms)──&gt; <span className="text-zinc-200">[Operator UI]</span></div>
-                        <div>├── <span className="text-blue-300 font-semibold">Hexagonal Ports:</span> Decoupled routing &amp; distance matrix providers</div>
-                        <div>└── <span className="text-purple-300 font-semibold">Geo-Partitioned Shards:</span> <span className="text-emerald-400">[MongoDB by Swiss Cantons]</span></div>
+                        <div>├── <span className="text-amber-300 font-semibold">Writes:</span> Telemetry ingest ──&gt; <span className="text-green-400">[Redis Pub/Sub]</span> ──(live)──&gt; <span className="text-zinc-200">[Operator UI]</span></div>
+                        <div>├── <span className="text-amber-300 font-semibold">Reads:</span> Dispatch queries on a separate path</div>
+                        <div>├── <span className="text-blue-300 font-semibold">Adapters:</span> routing &amp; distance-matrix APIs, swappable</div>
+                        <div>└── <span className="text-purple-300 font-semibold">Region-Partitioned:</span> <span className="text-emerald-400">[MongoDB]</span> geo queries by canton</div>
                       </div>
                     </div>
                   </div>
@@ -185,10 +186,10 @@ install_observability(app)
                 {/* Architectural Trade-Off Note for CTOs */}
                 <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] mb-5">
                   <div className="text-xs font-mono text-zinc-200 font-medium mb-1">
-                    <span className="text-emerald-400 font-semibold">Trade-Off Rationale: </span> Why CQRS + Redis Pub/Sub?
+                    <span className="text-emerald-400 font-semibold">Trade-Off Rationale: </span> Why separate writes from reads?
                   </div>
                   <p className="text-xs text-zinc-400 leading-relaxed">
-                    Vehicle telemetry write volume outpaced dispatch read queries 40:1. Segregating ingest command writes from analytical read models eliminated database lock contention during regional peak dispatch hours while guaranteeing sub-10ms UI streaming.
+                    Telemetry writes far outnumber dispatch reads, so they run on a separate path, and Redis Pub/Sub pushes updates to the operator UI in real time.
                   </p>
                 </div>
               </div>
@@ -281,16 +282,16 @@ install_observability(app)
                 </div>
 
                 <p className="text-sm text-zinc-400 leading-relaxed mb-4 font-normal">
-                  Hard-realtime embedded in-vehicle cluster software for electric production vehicles. Built with strict standards compliance for passenger safety.
+                  Safety-critical instrument cluster software for electric vehicles, built in Qt/QML following AUTOSAR and MISRA best practices.
                 </p>
 
                 {/* Automotive Trade-Off Note for CTOs */}
                 <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] mb-5">
                   <div className="text-xs font-mono text-zinc-200 font-medium mb-1">
-                    <span className="text-emerald-400 font-semibold">Standards Rationale: </span> Why AUTOSAR &amp; MISRA C++?
+                    <span className="text-emerald-400 font-semibold">Standards Rationale: </span> Why MISRA and AUTOSAR practices?
                   </div>
                   <p className="text-xs text-zinc-400 leading-relaxed">
-                    Vehicle safety regulations mandate deterministic execution within sub-16ms frame budgets. MISRA C++ eliminated dynamic memory leaks and race conditions, while AUTOSAR isolated critical CAN-bus telemetry from high-refresh Qt/QML UI layers.
+                    A cluster has to show speed and warning lights reliably while the UI redraws at 60 fps. MISRA guidelines kept the C++ predictable and easy to review, and AUTOSAR-style layering kept CAN-bus signal handling apart from the Qt/QML UI.
                   </p>
                 </div>
               </div>
@@ -334,7 +335,7 @@ install_observability(app)
                     <span className="text-emerald-400 font-semibold">Research Rationale: </span> End-to-End Perception
                   </div>
                   <p className="text-xs text-zinc-400 leading-relaxed">
-                    Benchmarked sensor fusion models combining camera streams and simulated LiDAR to predict steering and throttle directly, proving resilience against dynamic weather degradation and complex pedestrian intersections.
+                    Implemented and evaluated an end-to-end model that predicts steering and throttle directly from simulated sensor input, in bad weather and at busy intersections.
                   </p>
                 </div>
               </div>

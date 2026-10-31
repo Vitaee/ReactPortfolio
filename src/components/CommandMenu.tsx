@@ -113,7 +113,7 @@ export function CommandMenu({ open, setOpen, onOpenTerminal }: CommandMenuProps)
               </Command.Item>
               <Command.Item onSelect={() => handleSelect(() => scrollTo('systems'))}>
                 <Compass className="w-4 h-4 text-zinc-400" />
-                <span>ARQH — Swiss Regional Logistics (CQRS, K8s, Geo-Partitioning)</span>
+                <span>ARQH — Swiss Regional Logistics (CQRS, K8s, Region-Partitioned MongoDB)</span>
               </Command.Item>
               <Command.Item onSelect={() => handleSelect(() => scrollTo('systems'))}>
                 <Compass className="w-4 h-4 text-zinc-400" />
