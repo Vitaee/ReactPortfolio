@@ -54,9 +54,10 @@ export function Hero() {
 
         {/* Impact Bio */}
         <p className="text-base sm:text-lg text-zinc-400 mb-10 leading-relaxed max-w-2xl mx-auto font-normal">
-          6+ years building resilient software — from safety-critical electric vehicle instrument clusters
-          (MISRA and AUTOSAR practices) to distributed logistics platforms serving Swiss transportation networks.
-          Specialized in event-driven backends, multi-region Azure platforms (AKS, Bicep, tag-driven releases), and open-source tooling.
+          I've been a software engineer for 6+ years, now at ARQH in Zurich, where I built the Azure platform
+          the company's products run on. Each customer gets its own AKS cluster, and production runs the exact
+          container images that already passed in dev. Earlier, I spent two years writing safety-critical
+          instrument-cluster software for an electric vehicle maker, following MISRA and AUTOSAR practices.
         </p>
 
         {/* Action CTAs */}

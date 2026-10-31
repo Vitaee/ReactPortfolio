@@ -86,7 +86,7 @@ export function Experience() {
         'Followed MISRA C++ guidelines in a software design layered like AUTOSAR.',
         'Built the instrument cluster UI in Qt/QML, showing CAN-bus vehicle signals and keeping the UI at 60 fps.',
         'Reviewed technical proposals from Tier-1 embedded device and software suppliers.',
-        'Led software task decomposition and agile sprint planning within the core vehicle electronics engineering team.'
+        'Split engineering tasks across the software team in weekly sprints.'
       ],
       keyStack: ['Qt/QML', 'C++', 'AUTOSAR', 'MISRA Guidelines', 'CAN-Bus', 'Python']
     },
@@ -101,7 +101,7 @@ export function Experience() {
       architecture: [
         'Bluedot (AWS / Serverless): Migrated legacy monolith to AWS Lambda using Bref CLI and Serverless Framework, reducing API latency and hosting overhead.',
         'ArabanaGelsin (Django REST): Scaled high-traffic automotive marketplace backend with Redis caching, Celery async task workers, and PostgreSQL.',
-        'Ministry of Commerce (Govt): Modernized security and core framework from Django 2 to 3 for nationwide trade logistics portal.',
+        'Özgür Yazılım (Govt project): Improved performance and security of a Django application used by the Turkish Ministry of Commerce, and migrated it from Django 2 to 3.',
         'Budapest Univ. of Technology (ML/DevOps): Engineered Kubernetes container pipelines and RabbitMQ queues for solar forecasting models.'
       ],
       keyStack: ['AWS Lambda', 'Serverless', 'Django REST', 'Redis & Celery', 'Kubernetes', 'RabbitMQ']

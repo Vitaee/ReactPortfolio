@@ -71,7 +71,7 @@
 - Hexagonal Architecture (Ports and Adapters)
 - Domain-Driven Design (DDD) with bounded contexts
 - Test-Driven Development (TDD) using pytest, jest, and vitest
-- Microservices Decomposition & Service Mesh
+- Microservices Decomposition
 - Event-Driven Architecture (Pub/Sub, Event Streams)
 - High-Concurrency Asynchronous Pipelines
 
@@ -87,7 +87,7 @@
 - **Cloud**: Azure (AKS, Container Registry, Bicep, Key Vault, Private Endpoints, Workload Identity, Log Analytics), AWS (Lambda, API Gateway, S3, EC2, CloudWatch)
 - **Messaging & Caching**: Redis (Pub/Sub, Caching, Streams), RabbitMQ
 - **Database Tools**: MongoDB Compass, pgAdmin, DBeaver
-- **CI/CD & DevOps**: GitHub Actions, GitLab CI, tag-driven releases (beta → dev, rc → staging, stable → production) promoted by ACR image digest, Multi-Environment isolation (Dev, Staging, Production), Zero-downtime rolling deploys
+- **CI/CD & DevOps**: GitHub Actions, GitLab CI, tag-driven releases (beta → dev, rc → staging, stable → production) promoted by ACR image digest, Multi-Environment isolation (Dev, Staging, Production)
 - **Package Management & Tooling**: Bun.sh CLI, npm, pip, poetry, git
 
 ---
