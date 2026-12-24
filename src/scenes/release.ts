@@ -1,14 +1,14 @@
-import { Route, Scene, clamp, ease, mix, over, type Dot, type Pen, type Point, type Script } from '../stage.ts';
+import { Route, Scene, clamp, ease, mix, over, type Act, type Dot, type Pen, type Point, type Script } from '../stage.ts';
 
 /** An image is built once and goes from place to place. It is a row of dots here, and the pattern is its digest. */
 
 const PLACES = ['Build', 'Dev', 'Staging', 'Production'];
 const TAGS = ['', 'beta-x.y.z', 'rc-x.y.z', 'vX.Y.Z'];
 const SAID = [
-  'GitHub Actions builds the image once. Its pattern of dots stands for the digest.',
-  'A beta tag deploys it to dev without anyone doing it by hand.',
-  'Staging gets the same image for the final checks.',
-  'Production gets it only because dev already ran this digest.',
+  'GitHub Actions builds a new version, once.',
+  'A beta tag sends the image to dev.',
+  'Staging gets the same image.',
+  'Production is next. The gate compares the image with the one in dev.',
 ];
 const Y = [58, 214, 370, 526];
 const SLOTS = 6, GAP = 30, FIRST = 350, LAST = FIRST + (SLOTS - 1) * GAP;
@@ -23,103 +23,95 @@ const WAYS = Y.map((y, i) => new Route(i
 const OUTSIDE = new Route([[-170, Y[3]], [LAST, Y[3]]]);
 
 type Image = { code: boolean[]; way: Route; s: number; size: number };
-type Check = { image: Image; other: Image; slots: number };
 
-/** Six dots, some large and some small, and never the same twice in a row */
-const digest = (last: boolean[]): boolean[] => {
-  const code = last.map(() => Math.random() < 0.5), large = code.filter(Boolean).length;
-  return large < 2 || large > 4 || code.every((big, i) => big === last[i]) ? digest(last) : code;
+/** Six dots, some large and some small, in a pattern that no place has yet */
+const digest = (homes: Image[]): boolean[] => {
+  const code = Array.from({ length: SLOTS }, () => Math.random() < 0.5), large = code.filter(Boolean).length;
+  return large < 2 || large > 4 || homes.some((home) => home.code.join() === code.join()) ? digest(homes) : code;
 };
 
 export class Release extends Scene {
-  h = 584;
-  busy = false; // an image from outside is at the gate
-  #homes: Image[] = []; // what runs in each place
-  #moving: Image[] = [];
-  #open = [0, 0, 0, 0];
-  #checks: Check[] = [];
+  h = 604;
+  acts: Act[] = [
+    { name: 'Send a rebuilt image', play: () => this.#rebuild() },
+    { name: 'Release a new version', play: () => this.#release() },
+  ];
+  homes: Image[] = []; // what runs in each place
+  #moving?: Image;
+  #open = 0; // the gate
+  /** The pattern from dev flies to the image at the gate as `k` goes to 1. `done` counts the checks that have an answer. */
+  #check?: { k: number; done: number };
 
-  constructor() { super(); this.start(); }
+  constructor() { super(); this.#reset(); }
 
-  start() {
+  start() { this.#reset(); super.start(); }
+  #reset() {
     const code = [true, false, true, true, false, true];
-    this.#homes = WAYS.map((way) => ({ code, way, s: way.length, size: 1 }));
-    this.#moving = [];
-    this.#checks = [];
-    this.#open = [0, 0, 0, 0];
-    this.busy = false;
-    this.scripts = [this.#release()];
+    this.homes = WAYS.map((way) => ({ code, way, s: way.length, size: 1 }));
+    this.#moving = this.#check = undefined;
+    this.#open = 0;
     this.#show();
   }
 
   tick(t: number) { super.tick(t); this.#show(); }
 
+  /** Takes away what the last act left at the gate, or halfway */
+  *#clear(): Script {
+    const image = this.#moving;
+    this.#check = undefined;
+    for (const home of this.homes) home.size = 1;
+    if (image) yield* over(0.3, (k) => { image.size = 1 - k; });
+    this.#moving = undefined;
+    this.#open = 0;
+  }
+
+  /** The same version, but two of its dots are different */
+  *#rebuild(): Script {
+    yield* this.#clear();
+    const image = this.#moving = { code: this.homes[1].code.map((big, i) => (i === 1 || i === 4 ? !big : big)), way: OUTSIDE, s: 0, size: 1 };
+    this.say('Someone rebuilt the same version and sends it straight to production.');
+    yield* this.#drive(image, OUTSIDE.length - LAST + GATE - 24, 1.6);
+    yield* this.#compare();
+    this.say("It isn't the image that dev ran, so the gate stays closed.");
+    this.result('refused');
+  }
+
   *#release(): Script {
-    for (;;) {
-      const code = digest(this.#homes[0].code);
-      this.say(SAID[0]);
-      yield* this.#put(0, { code, way: WAYS[0], s: 0, size: 1 }, 1);
-      for (const to of [1, 2, 3]) {
-        yield* over(0.8);
-        while (this.busy) yield;
-        this.say(SAID[to]);
-        const way = WAYS[to], image = { code, way, s: (SLOTS - 1) * GAP, size: 1 };
-        yield* this.#drive(image, way.length - LAST + GATE - 24, 1.9);
-        yield* this.#check({ image, other: this.#homes[to === 3 ? 1 : 0], slots: 0 });
-        yield* over(0.2, (k) => { this.#open[to] = k; });
-        yield* this.#put(to, image, 0.8);
-        yield* over(0.2, (k) => { this.#open[to] = 1 - k; });
+    yield* this.#clear();
+    const code = digest(this.homes);
+    for (const to of [0, 1, 2, 3]) {
+      const way = WAYS[to], last = this.homes[to], image = this.#moving = { code, way, s: to && (SLOTS - 1) * GAP, size: 1 };
+      this.say(SAID[to]);
+      if (!to) yield* over(0.2, (k) => { last.size = 1 - k; });
+      if (to === 3) {
+        yield* this.#drive(image, way.length - LAST + GATE - 24, 1.5);
+        yield* this.#compare();
+        this.say("It's the image that dev ran, and the migrations match. The gate opens.");
+        yield* over(0.2, (k) => { this.#open = k; });
       }
-      yield* over(2.4);
+      // The last one makes room just before the new one is there
+      yield* this.#drive(image, way.length, to ? 1.9 - this.#open : 1, () => { if (to) last.size = clamp((way.length - 170 - image.s) / 60); });
+      this.homes[to] = image;
+      this.#moving = this.#check = undefined;
+      yield* over(0.4, (k) => { this.#open = Math.min(this.#open, 1 - k); });
     }
+    this.say('Dev, staging and production now run the same image.');
+    this.result('deployed');
   }
 
-  /** Someone built the same version again, so two of the dots are different */
-  rebuild() {
-    if (this.busy) return;
-    this.busy = true;
-    this.scripts.push(this.#refuse());
-    this.say('Someone built the same version again and sends it straight to production.');
-  }
-
-  *#refuse(): Script {
-    while (this.#moving.some(({ way }) => way === WAYS[3])) yield; // the other image goes first
-    const other = this.#homes[1], image = { code: other.code.map((big, i) => (i === 1 || i === 4 ? !big : big)), way: OUTSIDE, s: 0, size: 1 };
-    yield* this.#drive(image, OUTSIDE.length - LAST + GATE - 24, 1.3);
-    const check = { image, other, slots: 0 };
-    yield* this.#check(check, true);
-    this.say('It has another digest than the one dev ran, so the gate stays closed.');
-    yield* over(2.6);
-    yield* over(0.3, (k) => { image.size = 1 - k; });
-    this.#checks = this.#checks.filter((c) => c !== check);
-    this.#moving = this.#moving.filter((m) => m !== image);
-    this.busy = false;
-  }
-
-  *#drive(image: Image, to: number, seconds: number): Script {
+  *#drive(image: Image, to: number, seconds: number, each = () => {}): Script {
     const from = image.s;
-    this.#moving.push(image);
-    yield* over(seconds, (k) => { image.s = mix(from, to, ease(k)); });
+    yield* over(seconds, (k) => { image.s = mix(from, to, ease(k)); each(); });
   }
 
-  /** Compares the two images dot by dot */
-  *#check(check: Check, stays = false): Script {
-    this.#checks.push(check);
-    yield* over(0.15);
-    for (check.slots = 1; check.slots < SLOTS; check.slots++) yield* over(0.1);
-    yield* over(0.35);
-    if (!stays) this.#checks = this.#checks.filter((c) => c !== check);
+  /** The image at the gate either fits into the pattern from dev or it doesn't */
+  *#compare(): Script {
+    const check = this.#check = { k: 0, done: 0 };
+    yield* over(1, (k) => { check.k = k; });
+    for (check.done = 1; check.done < (this.#fits ? 2 : 1); check.done++) yield* over(0.4);
+    yield* over(0.6);
   }
-
-  /** Moves an image into its place, where it takes over from the last one */
-  *#put(to: number, image: Image, seconds: number): Script {
-    const from = image.s, last = this.#homes[to];
-    if (!this.#moving.includes(image)) this.#moving.push(image);
-    yield* over(0.2, (k) => { last.size = 1 - k; });
-    yield* over(seconds, (k) => { image.s = mix(from, image.way.length, ease(k)); });
-    this.#homes[to] = image;
-    this.#moving = this.#moving.filter((m) => m !== image);
-  }
+  get #fits() { return this.#moving!.code.every((big, i) => big === this.homes[1].code[i]); }
 
   #dots({ code, way, s, size }: Image): Dot[] {
     return code.map((big, i) => {
@@ -129,7 +121,7 @@ export class Release extends Scene {
   }
 
   #show() {
-    this.dots = [...this.#homes, ...this.#moving].flatMap((image) => this.#dots(image));
+    this.dots = [...this.homes, ...(this.#moving ? [this.#moving] : [])].flatMap((image) => this.#dots(image));
     this.boxes = Y.map((y) => ({ ...BOX, y }));
   }
 
@@ -141,19 +133,21 @@ export class Release extends Scene {
   }
 
   over(pen: Pen) {
-    const tight = 13 / pen.scale > 20;
+    const tight = 13 / pen.scale > 20, check = this.#check, refused = !!check?.done && !this.#fits;
     Y.forEach((y, i) => {
       pen.text(PLACES[i], BOX.x - BOX.w / 2 + 18, y - 24, { color: pen.ink.ink });
-      pen.text(TAGS[i], BOX.x + BOX.w / 2 - 18, y - 24, { align: 'right', code: true, size: tight ? 0 : 15 });
-      if (i) pen.gate(GATE, y, this.#open[i], { color: i === 3 && this.busy && this.#checks.length ? pen.ink.bad : pen.ink.ink });
+      if (!tight) pen.text(TAGS[i], BOX.x + BOX.w / 2 - 18, y - 24, { align: 'right', code: true, size: 15 });
     });
-    for (const { image, other, slots } of this.#checks) {
-      const pair = [this.#dots(image), this.#dots(other)];
-      for (let i = 0; i < slots; i++) for (const dots of pair) {
-        const same = image.code[i] === other.code[i];
-        if (dots[i].r > 1) pen.ring(dots[i].x, dots[i].y, 13, same ? pen.ink.go : pen.ink.bad);
-        if (!same && dots === pair[0]) pen.cross(dots[i].x, dots[i].y - 26, 6);
-      }
-    }
+    pen.gate(GATE, Y[3], this.#open, { color: refused ? pen.ink.bad : pen.ink.ink });
+    if (!check) return;
+
+    const dev = this.homes[1], from = this.#dots(dev), to = this.#dots(this.#moving!);
+    dev.code.forEach((big, i) => {
+      const k = ease(clamp(check.k * 1.4 - i * 0.08)), wrong = refused && big !== this.#moving!.code[i];
+      pen.ring(mix(from[i].x, to[i].x, k), mix(from[i].y, to[i].y, k), big ? 13 : 9, wrong ? pen.ink.bad : pen.ink.go);
+      if (wrong) pen.cross(to[i].x, to[i].y - 26, 6);
+    });
+    [refused ? 'Digest differs' : 'Digest matches', 'Migrations match'].slice(0, check.done)
+      .forEach((word, i) => pen.text(word, 8, Y[3] + 42 + i * 28, { color: refused ? pen.ink.bad : pen.ink.go }));
   }
 }

@@ -29,7 +29,8 @@
   transition: --bg .3s, --ink .3s, --soft .3s, --box .3s, --track .3s, --dot .3s, --bad .3s, --go .3s;
 
   --side: min(1.25rem, 5.2vw); /* page margin */
-  --stage: 48svh; /* its height on phones */
+  --stage: 50svh; /* its height on phones */
+  --over: 0px; /* what is above it in the window */
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -55,17 +56,31 @@ button {
   font: inherit; line-height: 1.3; color: var(--ink); background: var(--box); border: 0; border-radius: 10px; min-height: 2.75rem; padding: .4rem 1.1rem;
   cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: scale .12s;
 }
-button:hover { background: color-mix(in srgb, var(--box), var(--ink) 16%); }
+@media (hover: hover) { button:hover { background: color-mix(in srgb, var(--box), var(--ink) 16%); } } /* after a tap it would stay */
 button:active { scale: .97; }
 button.plain { padding: 0; min-height: 0; background: none; text-align: left; color: var(--ink); text-decoration: underline 2px var(--go); text-underline-offset: .3em; }
 
 .choice { display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--box); }
 .choice button { position: relative; min-height: 2.25rem; padding: .2rem .9rem; border-radius: 8px; background: none; }
 .choice button::after { content: ""; position: absolute; inset: -4px -1px; } /* a finger can miss by a little */
-.choice button:hover { background: color-mix(in srgb, var(--box), var(--ink) 16%); }
+@media (hover: hover) { .choice button:hover { background: color-mix(in srgb, var(--box), var(--ink) 16%); } }
 .choice button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.choice.tall { flex-direction: column; }
-.choice.tall button { min-height: 2.75rem; text-align: left; }
+/* What a scene shows, one after the other, and what came out of it. Like the bar with the sections: a track with a hole for each, and a dot in the current one. */
+.acts { position: relative; isolation: isolate; display: grid; grid-auto-rows: 1fr; margin-top: 1.4rem; border-radius: 12px; background: var(--box); }
+.acts button { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .6rem; padding: .35rem .9rem .35rem 2.6rem; border-radius: 12px; background: none; text-align: left; }
+@media (hover: hover) { .acts button:hover { background: color-mix(in srgb, var(--box), var(--ink) 10%); } }
+.acts button:active { scale: .99; }
+.acts span { font-size: .9375rem; color: var(--soft); animation: arrive .3s ease-out; }
+.acts [aria-pressed="true"] span { color: inherit; }
+.acts::before, .acts::after, .acts button::before { content: ""; position: absolute; left: 1.35rem; translate: -50% -50%; border-radius: 1rem; background: var(--track); pointer-events: none; }
+.acts::before { z-index: 1; top: 50%; width: .5rem; height: calc(100% - 100% / var(--acts)); }
+.acts button::before { top: 50%; width: 1.25rem; height: 1.25rem; }
+.acts::after {
+  z-index: 1; top: calc((var(--act) + .5) * 100% / var(--acts)); width: .875rem; height: .875rem; background: var(--dot); scale: 0;
+  transition: top .5s cubic-bezier(.6, 0, .2, 1), scale .25s ease-out;
+}
+.acts[data-on]::after { scale: 1; }
+@keyframes arrive { from { opacity: 0; translate: 0 .3em; } }
 /* The theme's own switch knows its state from the colours, so it is right before any script runs */
 .theme button:first-child, .theme button:first-child[aria-pressed] { background: light-dark(transparent, var(--ink)); color: light-dark(var(--ink), var(--bg)); }
 .theme button:last-child, .theme button:last-child[aria-pressed] { background: light-dark(var(--ink), transparent); color: light-dark(var(--bg), var(--ink)); }
@@ -83,18 +98,33 @@ header .name { display: none; color: var(--ink); font-weight: 700; }
 /* The page on phones: the stage stays on top, with its bar below it, and the text runs under both */
 .opening { padding: 1.5rem var(--side) 1.5rem; }
 .stage { position: sticky; top: 0; z-index: 1; height: var(--stage); background: var(--bg); overflow: hidden; }
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 .stage canvas + canvas { pointer-events: none; }
-.room { position: absolute; inset: .75rem 1.1rem .5rem; pointer-events: none; }
+/* What is happening, always at the same place above the scene, which has two lines free for it. That is enough however large the visitor sets the text. */
+.said { position: absolute; inset: .75rem var(--side) auto; margin: 0; font-size: min(1.0625rem, 4.6vw); line-height: 1.35; pointer-events: none; }
+.said span { display: block; animation: arrive .25s ease-out; }
+.room { position: absolute; inset: 4rem 1.1rem .5rem; pointer-events: none; }
 .step { padding: 1.75rem var(--side) 4.5rem; min-height: 76svh; }
-section p, .panel, details { margin-top: 1rem; }
+section p, details { margin-top: 1rem; }
 .step .where { margin-top: .6rem; color: var(--soft); }
 .note { font-size: .9375rem; color: var(--soft); }
 .less { display: none; }
 
-.controls { display: flex; flex-wrap: wrap; gap: .6rem; }
-.panel { margin-top: 1.4rem; }
-.said { min-height: 3.2em; }
+/* Text belongs to the scene that is on. The rest steps back, and is still easy to read. */
+section { transition: color .3s; }
+main:has([data-now]) > section:not([data-now]) { color: var(--soft); }
+
+/* Where a scene has a time, its line is a slider. The stage says where the line is. In the page the slider belongs to its section, so Tab finds it there. */
+.time {
+  position: fixed; z-index: 1; left: calc(var(--time-x) - .625rem); top: calc(var(--over) + var(--time-y) - 1.375rem);
+  width: calc(var(--time-w) + 1.25rem); height: 2.75rem; margin: 0; appearance: none; background: none; cursor: grab; touch-action: pan-y; visibility: hidden; opacity: 0;
+}
+.time:active { cursor: grabbing; }
+[data-now] .time { visibility: visible; opacity: 1; transition: opacity .3s .9s; }
+.time::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--track); }
+.time::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track); }
+.time::-webkit-slider-thumb { appearance: none; width: 1.25rem; height: 1.25rem; margin-top: calc(3px - .625rem); border: 0; border-radius: 50%; background: var(--dot); }
+.time::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border: 0; border-radius: 50%; background: var(--dot); }
 
 details { border-top: 1px solid var(--box); }
 summary { display: flex; align-items: center; gap: .7rem; min-height: 2.75rem; cursor: pointer; list-style: none; }
@@ -128,7 +158,7 @@ details + .note { margin-top: 0; padding-top: 1rem; border-top: 1px solid var(--
   position: sticky; top: var(--stage); z-index: 1; display: flex; align-items: center; gap: .6em; height: min(3.25rem, 60px); padding-inline: var(--side);
   font-size: min(1.0625rem, 4.6vw); background: var(--bg); border-bottom: 1px solid var(--box);
 }
-.bar button { display: flex; align-items: center; gap: .6em; min-height: 44px; padding-inline: 1.05em; }
+.bar button { display: flex; align-items: center; gap: .6em; min-height: 44px; padding-inline: 1.05em; scroll-margin-block: -48px 48px; } /* as if they were below the bar, so the page doesn't scroll when one gets the focus */
 .bar svg { width: .75em; height: .75em; fill: currentColor; }
 .play { min-width: 6.2em; }
 .here { margin-left: auto; }
@@ -146,21 +176,22 @@ details + .note { margin-top: 0; padding-top: 1rem; border-top: 1px solid var(--
 
 /* The page on larger screens, and on phones held sideways: the stage fills the window and the text runs beside the scene */
 @media (min-width: 56rem), (min-width: 40rem) and (max-height: 30rem) {
-  :root { --side: max(4vw, 50vw - 44rem); --text: min(28rem, 36vw); --top: 3.75rem; --bottom: 4.25rem; }
+  :root { --side: max(4vw, 50vw - 44rem); --text: min(28rem, 36vw); --top: 3.75rem; --bottom: 4.25rem; --over: var(--top); --beside: calc(var(--side) + var(--text) + 5vw); }
   html { scroll-padding: var(--top) 0 var(--bottom); }
   header { position: sticky; top: 0; z-index: 2; height: var(--top); background: var(--bg); justify-content: flex-start; gap: 1.75rem; font-size: 1rem; }
   header .name { display: inline-flex; margin-right: auto; }
 
   .stage { position: fixed; z-index: 0; inset: var(--top) 0 var(--bottom); height: auto; }
-  .room { inset: 1.25rem var(--side) 1.25rem calc(var(--side) + var(--text) + 5vw); }
+  .said { inset: 1rem var(--side) auto var(--beside); font-size: 1.25rem; line-height: 1.4; }
+  .room { inset: 5rem var(--side) 1rem var(--beside); }
   .opening, .step { position: relative; z-index: 1; width: var(--text); margin-left: var(--side); padding: 0; }
-  .opening { --pad: clamp(1.5rem, 14svh - 4rem, 9svh); width: min(36rem, 41vw); min-height: calc(100svh - var(--top)); padding-top: var(--pad); }
+  .opening { --pad: clamp(1.5rem, 20svh - 7.5rem, 9svh); width: calc(var(--text) + 3vw); min-height: calc(100svh - var(--top)); padding-top: var(--pad); }
   .opening > div { position: relative; }
-  /* The incoming track runs 13.5 dots above the stage's lower edge (platform.ts). In a low window the text reaches it, and then the whole column covers it. */
+  /* The incoming track runs along the lower edge of the room (platform.ts). In a low window the text reaches it, and then the whole column covers it. */
   .opening > div::before {
-    --u: clamp(3px, min(100vw / 165, (100svh - var(--top) - var(--bottom)) / 84), 10px);
+    --u: clamp(3px, min(100vw / 165, (100svh - var(--top) - var(--bottom) - 6rem) / 66), 10px);
     content: ""; position: absolute; z-index: -1; inset: 0 0 auto calc(-1 * var(--side)); background: var(--bg);
-    height: clamp(0px, (100% + var(--top) + var(--pad) + 13.5 * var(--u) + var(--bottom) + .5rem - 100svh) * 999, 100svh);
+    height: clamp(0px, (100% + var(--top) + var(--pad) + 9.7 * var(--u) + 1rem + var(--bottom) + .5rem - 100svh) * 999, 100svh);
   }
   .step { min-height: 108svh; padding-top: 9svh; }
   .step > div { background: var(--bg); box-shadow: 0 0 0 1.25rem var(--bg); }
@@ -172,7 +203,11 @@ details + .note { margin-top: 0; padding-top: 1rem; border-top: 1px solid var(--
 @media (min-width: 40rem) and (max-height: 30rem) {
   :root { --top: 3rem; --bottom: 3.25rem; }
   header { padding-block: 0; }
-  .room { inset-block: .5rem; }
+  .stage { bottom: 0; } /* every pixel of height counts here, so the bar only takes the side with the text */
+  .bar { right: auto; width: calc(var(--side) + var(--text) + 1.25rem); }
+  .said { top: .3rem; font-size: 1rem; line-height: 1.25; }
+  .room { inset-block: 3rem .75rem; }
+  .acts button { min-height: 3.35rem; } /* a result goes below its name here, and nothing moves when it arrives */
 }
 
 /* Wide enough for all names: the bar is a track with a hole for each section, and a dot in the current one */
@@ -187,8 +222,10 @@ details + .note { margin-top: 0; padding-top: 1rem; border-top: 1px solid var(--
 }
 
 @media (scripting: none) {
-  .stage, .bar, .panel, .live, .theme { display: none; }
+  .stage, .bar, .live, .theme { display: none; }
   .step, .opening { width: auto; max-width: 42rem; min-height: 0 !important; padding-top: 3rem !important; }
 }
 
 @media (prefers-reduced-motion: reduce) { .less { display: block; } }
+/* High contrast mode removes backgrounds, and these show their state with one */
+@media (forced-colors: active) { button, .acts, .time, #sections { forced-color-adjust: none; } }

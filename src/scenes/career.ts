@@ -1,4 +1,4 @@
-import { Scene, clamp, ease, mix, type Dot, type Pen } from '../stage.ts';
+import { Scene, clamp, ease, mix, type Dot, type Pen, type Spot } from '../stage.ts';
 
 /** Every job as a track, with a dot for every month */
 
@@ -29,8 +29,16 @@ export class Career extends Scene {
     this.#since = 0;
   }
 
-  start() { this.#since = 9; }
+  /** What the page does when someone presses a job */
+  open?: (job: number) => void;
+
+  start() { this.#since = 9; this.say('Every dot is a month.'); }
   tick(t: number) { this.#since += t; this.#show(); }
+
+  spot(_x: number, y: number): Spot | undefined {
+    const job = Math.round((y - TOP) / ROW);
+    if (this.#rows[job]) return { x: 320, y: TOP + job * ROW - 9, w: 636, h: ROW - 14, r: 14, label: 'Read about it', press: () => this.open?.(job) };
+  }
 
   #x(month: number) { return LEFT + (WIDTH * (month + 0.5)) / this.#end; }
 

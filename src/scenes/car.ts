@@ -1,4 +1,4 @@
-import { Scene, clamp, mix, type Dot, type Pen, type Point, type Spot } from '../stage.ts';
+import { Scene, clamp, mix, over, until, type Act, type Dot, type Pen, type Point, type Script, type Spot } from '../stage.ts';
 
 /** A speedometer made of dots, with a battery that charges while the car brakes */
 
@@ -14,26 +14,59 @@ const onDial = (i: number): Point => {
 };
 
 export class Car extends Scene {
-  warm = 3;
+  warm = 5;
+  again = false;
+  acts: Act[] = [
+    { name: 'Brake', play: () => this.#brake() },
+    { name: 'Speed up', play: () => this.#speedUp() },
+  ];
   driving = true;
   speed = 0;
   charge = 0.64;
   #road = 0;
   #time = 0;
 
-  start() { this.drive(this.driving); }
+  *#brake(): Script {
+    if (this.alone) {
+      this.say('The car drives, and its battery drains.');
+      yield* over(2.5);
+    } else if (this.speed < 40) {
+      this.say('First the car speeds up.');
+      yield* this.#drive();
+    }
+    const before = this.charge;
+    this.driving = false;
+    this.say('The motor slows the car down and charges the battery.');
+    yield* until(() => !this.speed);
+    this.result(`${Math.round((this.charge - before) * 100)}% charged`);
+  }
 
-  drive(on: boolean) {
-    this.driving = on;
-    this.say(on ? 'The car drives, and the battery slowly drains.' : 'The motor slows the car down and charges the battery.');
+  *#speedUp(): Script {
+    if (this.speed) {
+      this.driving = false;
+      this.say('First the car stops.');
+      yield* until(() => !this.speed);
+    }
+    const before = this.charge;
+    this.say('Speeding up takes more than braking gave back.');
+    yield* this.#drive();
+    this.result(`${Math.round((before - this.charge) * 100)}% used`);
+    this.say('The car drives, and its battery drains.');
+  }
+
+  *#drive(): Script {
+    this.driving = true;
+    this.#time = 0;
+    yield* until(() => this.speed > 100);
   }
 
   spot(x: number, y: number): Spot | undefined {
     if (Math.hypot(x - X, y - Y) > R - 40) return;
-    return { x: X, y: Y, w: 2 * R - 80, h: 2 * R - 80, r: R - 40, label: this.driving ? 'Brake' : 'Drive', press: () => this.drive(!this.driving) };
+    return { x: X, y: Y, w: 2 * R - 80, h: 2 * R - 80, r: R - 40, label: this.acts[this.driving ? 0 : 1].name, press: () => this.play(this.driving ? 0 : 1) };
   }
 
   tick(t: number) {
+    super.tick(t);
     this.#time += t;
     const wanted = this.driving ? FASTEST - 14 + 14 * Math.sin(this.#time * 0.6) : 0;
     const change = clamp(wanted - this.speed, -46 * t, 30 * t);

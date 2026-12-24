@@ -12,6 +12,7 @@ export type Spot = { x: number; y: number; w: number; h: number; r: number; labe
 
 const TRAVEL = 1.15; // seconds from one scene to the next
 const FADE = 0.5; // the same for visitors who asked for less motion
+const REST = 2.4; // after an act, to look at what came out of it
 
 export const clamp = (n: number, low = 0, high = 1) => Math.min(Math.max(n, low), high);
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -27,6 +28,13 @@ export function* over(seconds: number, each: (k: number) => void = () => {}): Sc
   for (let t = 0; t < seconds; t += yield) each(t / seconds);
   each(1);
 }
+export function* until(done: () => unknown): Script { while (!done()) yield; }
+
+/** Something a scene can show. The page lists it as a button, next to what came out of it the last time. */
+export type Act = { name: string; play: () => Script; result?: string };
+
+/** The time of a scene that can be drawn at any moment, from 0 to 1. The page lays a slider on its line, given in the scene's coordinates. */
+export type Time = { x: number; y: number; w: number; name: string; at: () => number; read: () => string; seek: (at: number) => void; held?: boolean; slider?: HTMLInputElement | null };
 
 /** A line with rounded corners. The track is drawn from it and the dots run along it, so they always agree. */
 export class Route {
@@ -62,24 +70,35 @@ export class Pen {
   readonly c: CanvasRenderingContext2D;
   readonly ink = {} as Ink;
   scale = 1;
+  /** The part of every track that is there. While scenes change, tracks grow along their way and then run out of it. */
+  from = 0;
+  to = 1;
 
   constructor(c: CanvasRenderingContext2D) { this.c = c; }
 
   /** A groove for dots to run in, or any other thick line */
   track(points: Point[], width = 22, color = this.ink.track) {
-    const { c } = this;
+    const { c, from, to } = this;
+    if (from >= to) return;
     c.lineWidth = width;
     c.lineCap = c.lineJoin = 'round';
     c.strokeStyle = color;
+    if (to - from < 1) {
+      const long = points.reduce((sum, point, i) => sum + (i && distance(points[i - 1], point)), 0);
+      c.setLineDash([long * (to - from), long]);
+      c.lineDashOffset = -long * from;
+    }
     c.beginPath();
     for (const [x, y] of points) c.lineTo(x, y);
     c.stroke();
+    c.setLineDash([]);
+    c.lineDashOffset = 0;
   }
 
   hole(x: number, y: number, r = 14) {
     this.c.fillStyle = this.ink.track;
     this.c.beginPath();
-    this.c.arc(x, y, r, 0, 7);
+    this.c.arc(x, y, r * (this.to - this.from), 0, 7);
     this.c.fill();
   }
 
@@ -99,13 +118,17 @@ export class Pen {
     this.c.fillText(text, x, y);
   }
 
+  /** How wide a text will be */
+  wide(text: string, style: { size?: number; bold?: boolean; code?: boolean } = {}) {
+    this.text(text, 0, -1e4, style); // off the canvas, to set the font
+    return this.c.measureText(text).width;
+  }
+
   /** A number and what it counts, written the same way in every scene: 22 served */
   count(n: number | string, name: string, x: number, y: number, { size = 32, align = 'left' as 'left' | 'center' | 'right', color = this.ink.ink } = {}) {
     const number = typeof n === 'number' ? n.toLocaleString('en-US') : n, small = Math.max(size / 2, 14), gap = size * 0.26;
-    this.text(number, 0, -1e4, { size, bold: true }); // off the canvas, to set the font for measuring
-    const wide = this.c.measureText(number).width;
-    this.text(name, 0, -1e4, { size: small });
-    const left = x - (wide + gap + this.c.measureText(name).width) * { left: 0, center: 0.5, right: 1 }[align];
+    const wide = this.wide(number, { size, bold: true });
+    const left = x - (wide + gap + this.wide(name, { size: small })) * { left: 0, center: 0.5, right: 1 }[align];
     this.text(number, left, y, { size, bold: true, color });
     this.text(name, left + wide + gap, y, { size: small });
   }
@@ -141,27 +164,84 @@ export abstract class Scene {
   keep = false;
   /** Where the mouse is, if it is on the stage */
   mouse?: Point;
-  /** What just happened, in words. The page shows it, and reads the scene again whenever it changes. */
+  time?: Time;
+
+  /** What is happening, in one sentence. The page shows it above the scene. */
   said = '';
+  /** What there is to see. The scene goes through all of it by itself, until the visitor picks something. */
+  acts: Act[] = [];
+  /** The one that is on, or was the last */
+  act = 0;
+  on = false;
+  /** Nobody has picked anything yet */
+  alone = true;
+  /** The stage is out of view. The scene runs, but it doesn't tell its story to nobody. */
+  unseen = false;
+  /** For scenes that stand still without an act: they play it again and again */
+  again = true;
+  /** Goes up whenever the page has to read the scene again */
+  version = 0;
   protected scripts: Script[] = [];
+  #director?: Script;
   readonly #ears = new Set<() => void>();
 
   readonly listen = (ear: () => void) => {
     this.#ears.add(ear);
     return () => { this.#ears.delete(ear); };
   };
+  #tell() {
+    this.version++;
+    for (const ear of this.#ears) ear();
+  }
   protected say(text: string) {
     if (text === this.said) return;
     this.said = text;
-    for (const ear of this.#ears) ear();
+    this.#tell();
+  }
+  /** What came out of the act that is on */
+  protected result(text: string) {
+    this.acts[this.act].result = text;
+    this.#tell();
+  }
+
+  /** For the visitor. What the scene was doing goes on, and only the order of the acts is theirs from now on. */
+  play(i: number) {
+    this.alone = false;
+    this.#direct(i);
+  }
+  #direct(act: number, on = true) {
+    Object.assign(this, { act, on });
+    this.#director = on ? this.#show() : undefined;
+    this.#tell();
+  }
+  *#show(): Script {
+    for (;;) {
+      yield* this.acts[this.act].play();
+      yield* over(REST);
+      const next = this.alone ? (this.act + 1) % this.acts.length : this.act;
+      if (!this.again && !(this.alone && next)) break;
+      this.act = next;
+      this.#tell();
+    }
+    this.on = false;
+    this.#tell();
   }
 
   /** Only for scenes that are laid out for the size of the stage instead of being scaled into the room beside the text */
   fill?(w: number, h: number, room: Room): void;
   /** Runs each time the scene comes on */
-  start(): void {}
+  start(): void {
+    if (!this.acts.length || !(this.alone || this.again)) return;
+    this.said = '';
+    this.#direct(this.alone ? 0 : this.act);
+  }
+  /** Runs when another scene comes on. One that goes on in the background starts nothing new there. */
+  leave() { if (!this.again) this.#direct(this.act, false); }
   /** `t` is the time since the last call, in seconds */
-  tick(t: number) { this.scripts = this.scripts.filter((script) => !script.next(t).done); }
+  tick(t: number) {
+    if (!(this.unseen && this.alone) && this.#director?.next(t).done) this.#director = undefined;
+    this.scripts = this.scripts.filter((script) => !script.next(t).done);
+  }
   /** Tracks and holes, above the boxes and below the dots */
   under?(pen: Pen): void;
   /** Labels, above everything */
@@ -208,13 +288,17 @@ export class Stage {
     canvas.addEventListener('pointermove', (e) => { this.#mouse = e.pointerType === 'mouse' ? e : undefined; }, { signal });
     canvas.addEventListener('pointerleave', () => { this.#mouse = undefined; }, { signal });
     canvas.addEventListener('click', (e) => {
-      if (this.#view && this.#since >= TRAVEL) this.#view.scene.spot?.(...this.#local(e))?.press();
+      const scene = this.#view?.scene, spot = this.#since >= TRAVEL && scene?.spot?.(...this.#local(e));
+      if (!scene || !spot) return;
+      scene.alone = false;
+      spot.press();
     }, { signal });
     this.#loop = requestAnimationFrame(this.#frame);
   }
 
   show(scene: Scene) {
     if (scene === this.#view?.scene) return;
+    this.#view?.scene.leave();
     this.#old = this.#view;
     this.#from = this.#seen;
     this.#view = this.#place(scene);
@@ -249,9 +333,14 @@ export class Stage {
     const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = this.#room;
     scene.fill?.(this.#canvas.clientWidth, this.#canvas.clientHeight, { x, y, w, h });
     for (; scene.warm > 0; scene.warm -= 1 / 30) scene.tick(1 / 30);
-    if (scene.fill) return { scene, scale: 1, x: 0, y: 0 };
-    const scale = Math.min(w / scene.w, h / scene.h);
-    return { scene, scale, x: x + (w - scene.w * scale) / 2, y: y + (h - scene.h * scale) / 2 };
+    // Beside the text, every scene starts at the same left edge as its caption. Below it, on phones, it's in the middle.
+    const scale = scene.fill ? 1 : Math.min(w / scene.w, h / scene.h), beside = x > this.#canvas.clientWidth * 0.2;
+    const view = scene.fill ? { scene, scale, x: 0, y: 0 } : { scene, scale, x: x + (beside ? 0 : (w - scene.w * scale) / 2), y: y + (h - scene.h * scale) / 2 };
+    if (scene.time) {
+      const line = { x: view.x + scene.time.x * scale, y: view.y + scene.time.y * scale, w: scene.time.w * scale };
+      for (const [name, value] of Object.entries(line)) document.documentElement.style.setProperty(`--time-${name}`, `${value}px`);
+    }
+    return view;
   }
 
   #local(e: MouseEvent): Point {
@@ -273,6 +362,9 @@ export class Stage {
     if (this.speed) for (const other of this.#background) if (other !== scene && other.dots.length) other.tick(t * this.speed);
     for (const name of INKS) this.#pen.ink[name] = this.#style.getPropertyValue(`--${name}`);
     this.#draw(clamp(this.#since / TRAVEL));
+    if (!scene.time?.slider) return;
+    if (!scene.time.held) scene.time.slider.value = String(scene.time.at());
+    scene.time.slider.ariaValueText = scene.time.read();
   };
 
   #on({ scale, x, y }: Omit<View, 'scene'>, alpha: number) {
@@ -304,20 +396,17 @@ export class Stage {
     for (const box of this.#seen.boxes) this.#box(box);
     if (k < 0.3 && this.#old) {
       this.#on(this.#old, 1 - k / 0.3);
+      if (!this.calm) pen.from = ease(k / 0.3);
       this.#old.scene.under?.(pen);
+      pen.from = 0;
       this.#old.scene.over?.(pen);
     }
     if (k > 0.4) {
-      c.save();
-      if (k < 1 && !this.calm) { // tracks are laid from left to right
-        this.#on(screen, 1);
-        c.beginPath();
-        c.rect(0, 0, w * ease((k - 0.4) / 0.6), h);
-        c.clip();
-      }
-      this.#on(view, this.calm ? k : 1);
+      const late = (k - 0.4) / 0.6;
+      this.#on(view, this.calm ? k : late * 4);
+      if (!this.calm) pen.to = ease(late);
       scene.under?.(pen);
-      c.restore();
+      pen.to = 1;
     }
     this.#on(screen, 1);
     for (const dot of this.#seen.dots) this.#dot(dot);
@@ -338,8 +427,7 @@ export class Stage {
     c.roundRect(spot.x - spot.w / 2, spot.y - spot.h / 2, spot.w, spot.h, spot.r);
     c.stroke();
     const y = spot.y - spot.h / 2 - 12 / scale, style = { size: 15 / scale, align: 'center', color: ink.ink } as const;
-    this.#pen.text(spot.label, 0, -1e4, style); // off the canvas, to set the font for measuring
-    const wide = c.measureText(spot.label).width + 14 / scale;
+    const wide = this.#pen.wide(spot.label, style) + 14 / scale;
     c.fillStyle = ink.bg; // a plate, because the verb can lie on a track
     c.beginPath();
     c.roundRect(spot.x - wide / 2, y - 16 / scale, wide, 22 / scale, 6 / scale);
@@ -352,10 +440,11 @@ export class Stage {
     if (!from.length || !to.length || this.calm) {
       return [...from.map((f) => ({ ...f, a: (f.a ?? 1) * (1 - k) })), ...to.map((t) => ({ ...t, a: (t.a ?? 1) * k }))];
     }
-    const n = Math.max(from.length, to.length);
+    // What is on the left stays on the left, so that few paths cross and neighbours stay together
+    const n = Math.max(from.length, to.length), [left, right] = [from, to].map((all) => [...all].sort((p, q) => p.x - q.x));
     return Array.from({ length: n }, (_, i) => {
-      const a = from[i % from.length], b = to[i % to.length], box = 'w' in a && 'w' in b;
-      const late = box ? 0 : 0.35 * (i / n); // boxes move together, dots leave one after another
+      const a = left[Math.floor((i * from.length) / n)], b = right[Math.floor((i * to.length) / n)], box = 'w' in a && 'w' in b;
+      const late = box ? 0 : 0.35 * (i / n); // boxes move together, dots leave in a wave from the left
       const p = ease(clamp((k - late) / 0.65)), lift = box ? 0 : Math.sin(p * Math.PI) * 0.14; // dots fly in an arc
       return {
         ...(p < 0.5 ? a : b),

@@ -23,6 +23,7 @@
     const [scene, room, picture] = ['scene', 'room', 'picture'].map((id) => document.getElementById(id));
     const platform = new Platform();
     platform.over = undefined; // its numbers only mean something while it runs
+    platform.alone = false; // and its story would stop a server
     const stage = new Stage(scene, document.createElement('canvas'), room, []);
     stage.resize();
     stage.show(platform);

@@ -1,4 +1,4 @@
-import { Scene, clamp, ease, mix, over, settle, type Pen, type Script, type Spot } from '../stage.ts';
+import { Scene, clamp, ease, mix, over, settle, type Act, type Pen, type Script, type Spot } from '../stage.ts';
 
 /** A phone photographs the scalp, then finds and measures what is in the photo by itself */
 
@@ -23,6 +23,7 @@ function scalp(): Follicle[] {
 }
 
 export class Photos extends Scene {
+  acts: Act[] = [{ name: 'Take another photo', play: () => this.#photo() }];
   #field = scalp();
   #last = this.#field;
   #moved = 1; // from the last photo to this one
@@ -31,30 +32,26 @@ export class Photos extends Scene {
 
   constructor() { super(); this.#show(); }
 
-  start() { this.shoot(); }
-  shoot() { this.scripts = [this.#photo()]; }
-
   spot(x: number, y: number): Spot | undefined {
     if (Math.hypot(x - SHUTTER.x, y - SHUTTER.y) > SHUTTER.r) return;
-    return { x: SHUTTER.x, y: SHUTTER.y, w: 2 * SHUTTER.r + 10, h: 2 * SHUTTER.r + 10, r: SHUTTER.r + 5, label: 'Photo', press: () => this.shoot() };
+    return { x: SHUTTER.x, y: SHUTTER.y, w: 2 * SHUTTER.r + 10, h: 2 * SHUTTER.r + 10, r: SHUTTER.r + 5, label: 'Photo', press: () => this.play(0) };
   }
 
   tick(t: number) { super.tick(t); this.#show(); }
 
   *#photo(): Script {
-    for (;;) {
-      this.#last = this.#field;
-      this.#field = scalp();
-      this.#scan = 0;
-      this.say('A doctor takes a photo through the lens.');
-      yield* over(0.7, (k) => { this.#moved = k; this.#flash = Math.sin(k * Math.PI); });
-      yield* over(0.4);
-      this.say('The models look for follicles and hairs, on the phone itself.');
-      yield* over(2.6, (k) => { this.#scan = k; });
-      const { follicles, hairs, thick } = this.#count();
-      this.say(`${follicles} follicles with ${hairs} hairs. ${Math.round((100 * thick) / hairs)} percent of the hairs are thick.`);
-      yield* over(4.5);
-    }
+    this.#last = this.#field;
+    this.#field = scalp();
+    this.#scan = 0;
+    this.say('A doctor takes a photo through the lens.');
+    yield* over(0.7, (k) => { this.#moved = k; this.#flash = Math.sin(k * Math.PI); });
+    yield* over(0.6);
+    this.say('The models look for follicles and hairs, on the phone itself.');
+    yield* over(3, (k) => { this.#scan = k; });
+    const { follicles, hairs, thick } = this.#count();
+    this.say(`${follicles} follicles with ${hairs} hairs. ${Math.round((100 * thick) / hairs)} percent of the hairs are thick.`);
+    this.result(`${follicles} follicles`);
+    yield* over(2);
   }
 
   /** What the scan has passed so far */
@@ -112,7 +109,7 @@ export class Photos extends Scene {
     c.beginPath();
     c.arc(SHUTTER.x, SHUTTER.y, SHUTTER.r - 7 - 5 * this.#flash, 0, 7);
     c.fill();
-    pen.count(follicles, 'follicles', 204, 549, { align: 'center' });
-    pen.count(hairs, 'hairs', 436, 549, { align: 'center' });
+    pen.count(follicles, 'follicles', SHUTTER.x - 54, 549, { align: 'right' });
+    pen.count(hairs, 'hairs', SHUTTER.x + 54, 549);
   }
 }

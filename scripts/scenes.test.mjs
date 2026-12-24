@@ -8,137 +8,203 @@ import { Leak } from '../src/scenes/leak.ts';
 import { Observer } from '../src/scenes/observer.ts';
 import { Photos } from '../src/scenes/photos.ts';
 import { Platform } from '../src/scenes/platform.ts';
-import { FILES, Records, SIZES, SUBSCRIBERS } from '../src/scenes/records.ts';
+import { FILES, HOURS, Records, SIZES, SUBSCRIBERS } from '../src/scenes/records.ts';
 import { Release } from '../src/scenes/release.ts';
 import { Search } from '../src/scenes/search.ts';
 
-const ROOM = [1440, 772, { x: 578, y: 20, w: 804, h: 732 }];
+const ROOM = [1440, 772, { x: 578, y: 80, w: 804, h: 676 }];
+const PHONE = [390, 422, { x: 17, y: 64, w: 356, h: 350 }], SIDEWAYS = [760, 254, { x: 340, y: 48, w: 400, h: 200 }], LOW = [1920, 472, { x: 800, y: 80, w: 864, h: 376 }];
+const STEP = 1 / 60;
 const run = (scene, seconds, each = () => {}) => {
-  for (let t = 0; t < seconds; t += 1 / 60) { scene.tick(1 / 60); each(t); }
+  for (let t = 0; t < seconds; t += STEP) { scene.tick(STEP); each(); }
 };
+const ready = (scene, room = ROOM) => {
+  scene.fill?.(...room);
+  run(scene, scene.warm);
+  return scene;
+};
+/** Plays an act for a visitor who picked it, and returns what came out of it */
+const play = (scene, i, each) => {
+  scene.play(i);
+  scene.acts[i].result = undefined;
+  for (let t = 0; !scene.acts[i].result; t += STEP) {
+    assert.ok(t < 60, `"${scene.acts[i].name}" never ends`);
+    run(scene, STEP / 2, each);
+  }
+  return scene.acts[i].result;
+};
+const all = () => [new Platform(), new Clusters(), new Release(), new Events(), new Leak(), new Records(), new Search(), new Photos(), new Observer(), new Car()];
+
+// Every scene tells its whole story by itself, in order. Then it either rests or starts again. All of it can be drawn at any time.
+for (const scene of [...all(), new Career([{ name: 'now', from: [2026, 3] }, { name: 'before', from: [2020, 1], to: [2022, 1] }])]) {
+  const { name } = scene.constructor, order = [];
+  const drawable = () => {
+    for (const { x, y, r } of scene.dots) assert.ok(Number.isFinite(x + y + r) && r >= 0, `${name} has a dot at ${x}, ${y} with radius ${r}`);
+    for (const { x, y, w, h } of scene.boxes) assert.ok(Number.isFinite(x + y + w + h), `${name} has a box at ${x}, ${y}`);
+    if (scene.said) assert.ok(scene.said.endsWith('.') && scene.said.length <= 78, `${name} says too much for two lines on a phone: ${scene.said}`);
+  };
+  ready(scene).start();
+  run(scene, 1);
+  assert.ok(scene.said, `${name} says nothing`);
+  for (let t = 0; scene.acts.some((act) => !act.result); t += STEP) {
+    assert.ok(t < 60, `${name} is still not done with its story`);
+    if (order[order.length - 1] !== scene.act) order.push(scene.act);
+    run(scene, STEP / 2, drawable);
+  }
+  assert.deepEqual(order, scene.acts.map((_, i) => i), `${name} mixes up its acts`);
+  run(scene, 8, drawable);
+  if (scene.acts.length) assert.equal(scene.on, scene.again, name);
+}
+
+// Whoever picks an act gets that one, and nothing else after it
+for (const scene of all()) {
+  ready(scene).start();
+  run(scene, 1);
+  const last = scene.acts.length - 1;
+  play(scene, last);
+  run(scene, 8);
+  assert.equal(scene.act, last, `${scene.constructor.name} goes on to another act`);
+}
 
 // Opening: no request is ever lost, whatever is stopped, and the servers come back
-for (const size of [ROOM, [390, 405, { x: 17, y: 12, w: 356, h: 385 }], [760, 354, { x: 17, y: 12, w: 726, h: 334 }], [1920, 472, { x: 800, y: 20, w: 864, h: 432 }]]) {
-  const platform = new Platform();
-  platform.fill(...size);
-  platform.start();
-  const nothingLost = () => assert.equal(platform.arrived, platform.served + platform.requests.length + platform.backlog);
-  run(platform, 20, () => { nothingLost(); assert.equal(platform.running, 6, 'six servers are not enough for normal traffic'); });
-  platform.spike();
-  run(platform, 30, () => { if (Math.random() < 0.01) platform.stopOne(); nothingLost(); });
-  while (platform.running) platform.stopOne();
+for (const size of [ROOM, PHONE, SIDEWAYS, LOW]) {
+  const platform = ready(new Platform(), size), stop = () => platform.stop(platform.servers.findIndex((s) => s.state === 'on'));
+  run(platform, 20, () => {
+    assert.equal(platform.lost, 0);
+    assert.equal(platform.running, 6, 'six servers are not enough for normal traffic');
+  });
+  assert.match(play(platform, 0), /^\d+ moved, 0 lost$/);
+  const traffic = play(platform, 1);
+  if (size === ROOM || size === PHONE) assert.equal(traffic, '9 servers'); // a low stage has longer ways, and may need fewer
+  run(platform, 20, () => { if (Math.random() < 0.01) stop(); assert.equal(platform.lost, 0); });
+  while (platform.running) stop();
   assert.match(platform.said, /No server is left/);
-  run(platform, 90, nothingLost);
+  run(platform, 90, () => assert.equal(platform.lost, 0));
   assert.equal(platform.running, 6);
   assert.ok(platform.served > 300);
+  platform.play(1);
+  run(platform, 1);
+  platform.play(0);
+  run(platform, 2.4, () => assert.match(platform.said, /^A server stopped/, 'the peak hides what the visitor just did'));
 }
 
-// Clusters: alone, only the busy customer waits. Together its work is done sooner.
-{
-  const drained = (shared) => {
-    const clusters = new Clusters();
-    clusters.share(shared);
-    run(clusters, 8);
-    clusters.burst();
-    let last = 0;
-    run(clusters, 40, (t) => {
-      if (clusters.waiting[2] > 2) last = t;
-      if (!shared) for (const other of [0, 1, 3]) assert.ok(clusters.waiting[other] <= 2, `customer ${other + 1} waits too`);
-    });
-    return last;
-  };
-  const alone = drained(false), together = drained(true);
-  assert.ok(together < alone * 0.8, `${together} is not sooner than ${alone}`);
+// Clusters: alone, only the busy customer waits. Sharing helps it, until it is too much for everyone. The order doesn't matter.
+for (const order of [[0, 1, 2], [2, 1, 0], [1, 2, 0], [0, 2, 1]]) {
+  const clusters = ready(new Clusters()), waited = [];
+  for (const act of order) {
+    const result = play(clusters, act), [a, b, busy, d] = clusters.longest;
+    waited[act] = { result, busy, others: Math.max(a, b, d) };
+  }
+  const [alone, shared, overload] = waited;
+  assert.ok(alone.busy > 2.5 && alone.others < 1, JSON.stringify(alone));
+  assert.ok(shared.busy < 1 && shared.others < 1, JSON.stringify(shared));
+  assert.ok(overload.others > 1, JSON.stringify(overload));
+  assert.equal(alone.result, `${alone.busy.toFixed(1)} s wait`);
+  assert.equal(shared.result, `${shared.busy.toFixed(1)} s wait`);
+  assert.equal(overload.result, `others wait ${overload.others.toFixed(1)} s`);
 }
 
-// Releases: whatever is rebuilt, production only runs patterns that dev ran before it
+// Releases: production only runs images that dev ran before it, and never a rebuilt one
 {
-  const release = new Release(), ran = new Set();
-  const pattern = (y) => {
-    const dots = release.dots.filter((d) => Math.abs(d.y - y) < 1 && d.x > 340 && d.x < 510 && (d.r === 5 || d.r === 9)).sort((a, b) => a.x - b.x);
-    return dots.length === 6 && dots.every((d, i) => Math.abs(d.x - 350 - i * 30) < 0.01) ? dots.map((d) => d.r).join('') : undefined;
-  };
-  const inProduction = new Set();
-  run(release, 90, () => {
-    if (Math.random() < 0.01) release.rebuild();
-    ran.add(pattern(214));
-    const now = pattern(526);
-    inProduction.add(now);
-    assert.ok(ran.has(now), `production runs ${now}`);
-  });
-  assert.ok(inProduction.size > 3, 'nothing was released');
+  const release = new Release(), code = (place) => release.homes[place].code.join(), ran = new Set();
+  const safe = () => { ran.add(code(1)); assert.ok(ran.has(code(3)), 'production runs an image that dev never ran'); };
+  for (let i = 0; i < 5; i++) {
+    const before = code(3);
+    assert.equal(play(release, 0, safe), 'refused');
+    assert.equal(code(3), before);
+    assert.equal(play(release, 1, safe), 'deployed');
+    assert.notEqual(code(3), before);
+    assert.equal(new Set([0, 1, 2, 3].map(code)).size, 1);
+    release.play(i % 2); // cut short
+    run(release, 1 + i, safe);
+  }
 }
 
 // Events: both groups read every message once, also after a stop, and set each broken one aside once
 {
-  const events = new Events();
-  run(events, 5);
-  events.toggle();
-  const before = events.groups[0].next;
-  run(events, 8);
-  assert.ok(events.groups[0].next > before + 5, 'group A stopped too');
-  events.toggle();
-  events.break();
-  run(events, 20);
-  assert.ok(events.newest - events.groups[1].next <= 2, 'group B is still behind');
+  const events = ready(new Events());
+  for (let i = 0; i < 3; i++) {
+    assert.equal(play(events, 0), 'set aside');
+    const a = events.groups[0].next, result = play(events, 1), [, missed, read] = result.match(/^(\d+) missed, (\d+) read$/);
+    assert.equal(missed, read);
+    assert.ok(events.groups[0].next > a + 5, 'group A stopped too');
+  }
+  assert.equal(events.broken.size, 3);
   for (const group of events.groups) {
-    assert.equal(group.next - 3, group.done + group.aside);
-    assert.equal(group.aside, [...events.broken].filter((id) => id < group.next).length);
+    assert.equal(group.next - 3, group.done + group.failed);
+    assert.equal(group.failed, 3);
   }
 }
 
-// Leak: 2 MB per minute on top of 300 MB, for eight hours
+// Leak: 2 MB per minute on top of 300 MB, for eight hours. Twice the memory only delays it.
 {
   const leak = new Leak();
-  leak.start();
-  run(leak, 16);
-  assert.deepEqual(leak.memory, [300 + 8 * 60 * 2, 300]);
+  assert.equal(play(leak, 0), 'killed 4 times'); // 480 minutes / 106
+  assert.equal(play(leak, 1), 'killed once'); // 480 / 362
+  leak.time.seek(0.5); // four hours
+  assert.deepEqual(leak.memory, [300 + 240 * 2, 300]);
+  assert.match(leak.time.read(), /^4 h 0 min: 780 MB before the fix/);
+  leak.time.seek(361.5 / 480);
+  assert.equal(leak.kills, 0);
+  leak.time.seek(362.5 / 480);
+  assert.equal(leak.kills, 1);
+  assert.deepEqual(leak.memory, [300, 300]);
 }
 
-// Records: every subscriber is in one of the 72 files
+// Records: every subscriber is in one file, whichever way the day is cut, and only the long ones break
 assert.equal(SIZES.length, FILES);
 assert.equal(SIZES.reduce((a, b) => a + b), SUBSCRIBERS);
 {
-  const records = new Records();
-  records.start();
-  run(records, 14.5);
-  assert.equal(records.recorded, SUBSCRIBERS);
+  const records = ready(new Records());
+  for (const [act, files, broken] of [[0, HOURS, 1], [1, FILES, 0]]) {
+    assert.equal(play(records, act), `${broken} of ${files} broken`);
+    assert.equal(records.recorded, SUBSCRIBERS);
+    assert.equal(records.done, files);
+    assert.equal(records.broken, broken);
+  }
+  records.time.seek(0.5);
+  assert.ok(records.recorded > 0 && records.recorded < SUBSCRIBERS);
+  assert.match(records.time.read(), /^12:00: [\d,]+ records in \d+ files$/);
+}
+
+// The time of a scene stands still while someone holds its slider, and goes on from there
+for (const scene of [new Leak(), new Records()]) {
+  ready(scene).start();
+  run(scene, 1);
+  for (const at of [0.7, 0.2, 0]) {
+    scene.time.held = true;
+    scene.time.seek(at);
+    run(scene, 1);
+    assert.equal(scene.time.at(), at);
+    scene.time.held = false;
+    run(scene, 1);
+    assert.ok(scene.time.at() > at && scene.time.at() < at + 0.15, `${scene.constructor.name} went from ${at} to ${scene.time.at()}`);
+  }
 }
 
 // Search: reading finds some rows, deleting changes none
 {
-  const search = new Search(), found = () => search.dots.slice(0, 152).filter((d) => d.a === 1).length;
-  search.ask(0);
-  run(search, 6);
-  assert.ok(found() > 10 && found() < 100);
-  assert.match(search.said, new RegExp(`^It only reads, so it runs. ${found()} of the 152`));
-  search.ask(2);
-  run(search, 4);
+  const search = new Search(), rows = () => search.dots.slice(0, 152), found = () => rows().filter((d) => d.a === 1).length;
+  for (const act of [0, 1]) {
+    const result = play(search, act);
+    assert.ok(found() > 10 && found() < 100);
+    assert.equal(result, `${found()} rows`);
+    assert.equal(search.said, `${found()} of the 152 rows match.`);
+  }
+  assert.equal(play(search, 2), 'refused');
   assert.equal(found(), 152);
-  assert.match(search.said, /^DELETE would change the data/);
 }
 
-// Car: braking stops it and charges the battery
+// Observer: twelve trips to the database, or one
+assert.deepEqual([0, 1].map((act) => play(new Observer(), act)), ['12 queries', '1 query']);
+
+// Car: braking charges the battery, and speeding up takes more than that. Both work whether it drives or stands.
 {
-  const car = new Car();
-  car.start();
-  run(car, 8);
-  const before = car.charge;
-  car.drive(false);
-  run(car, 5);
-  assert.equal(car.speed, 0);
-  assert.ok(car.charge > before);
-}
-
-// Everything can be drawn at any time
-const jobs = [{ name: 'now', from: [2026, 3] }, { name: 'before', from: [2020, 1], to: [2022, 1] }];
-for (const scene of [new Platform(), new Clusters(), new Release(), new Events(), new Leak(), new Records(), new Search(), new Photos(), new Observer(), new Car(), new Career(jobs)]) {
-  scene.fill?.(...ROOM);
-  scene.start();
-  run(scene, 20, () => {
-    for (const { x, y, r } of scene.dots) assert.ok(Number.isFinite(x + y + r) && r >= 0, `${scene.constructor.name} has a dot at ${x}, ${y} with radius ${r}`);
-    for (const { x, y, w, h } of scene.boxes) assert.ok(Number.isFinite(x + y + w + h), `${scene.constructor.name} has a box at ${x}, ${y}`);
-  });
-  assert.ok(scene.said || scene instanceof Career, `${scene.constructor.name} says nothing`);
+  const car = ready(new Car()), percent = (act) => Number(play(car, act).match(/^(\d+)% (charged|used)$/)[1]);
+  for (const order of [[0, 1], [1, 0], [0, 0], [1, 1]]) for (const act of order) {
+    const result = percent(act);
+    assert.ok(act ? result > 4 : result > 1 && result <= 4, `act ${act} gives ${result}%`);
+    assert.equal(car.speed > 0, act === 1);
+  }
 }
 console.log('Scenes: all checks passed');

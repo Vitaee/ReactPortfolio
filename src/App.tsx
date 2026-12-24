@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { setCalm, setDark, useCalm, useDark } from './settings';
-import { Stage, type Scene } from './stage';
+import { Stage, type Scene, type Time } from './stage';
 import { Career, type Span } from './scenes/career';
 import { Car } from './scenes/car';
 import { Clusters } from './scenes/clusters';
@@ -11,7 +11,7 @@ import { Photos } from './scenes/photos';
 import { Platform } from './scenes/platform';
 import { Records } from './scenes/records';
 import { Release } from './scenes/release';
-import { QUESTIONS, Search } from './scenes/search';
+import { Search } from './scenes/search';
 
 const EMAIL = 'canilguu@gmail.com';
 const GITHUB = 'https://github.com/Vitaee';
@@ -48,6 +48,7 @@ const JOBS: (Span & { place: string; role: string; when: string; text: string })
   },
 ];
 
+// @refresh reset (after a change in the code these are new, so the stage has to start again with them)
 const platform = new Platform(), clusters = new Clusters(), release = new Release(), events = new Events(), leak = new Leak(), records = new Records();
 const search = new Search(), photos = new Photos(), observer = new Observer(), car = new Car(), career = new Career(JOBS);
 
@@ -67,43 +68,58 @@ const SECTIONS: { id: string; name: string; scene: Scene }[] = [
   { id: 'contact', name: 'Contact', scene: platform },
 ];
 
-/** What a visitor can do in a scene, and what just happened in it */
-function Panel({ scene, controls }: { scene: Scene; controls: () => ReactNode }) {
-  const said = useSyncExternalStore(scene.listen, () => scene.said, () => '');
-  const [clicks, setClicks] = useState(0); // each one can change the scene, so the controls are read again
+/** Reads the scene again whenever it says that something changed */
+const useScene = (scene: Scene) => useSyncExternalStore(scene.listen, () => scene.version, () => 0);
+
+/** What there is to see in a scene, each with what came out of it the last time. The scene goes through them by itself, so nobody has to press anything. */
+function Acts({ scene }: { scene: Scene }) {
+  useScene(scene);
+  const { acts, act, on } = scene;
   return (
-    <div className="panel" onClick={() => setClicks(clicks + 1)}>
-      <div className="controls">{controls()}</div>
-      <p className="said" aria-live={clicks ? 'polite' : 'off'}>{said}</p>
+    <div className="acts live" role="group" aria-label="What the scene shows" data-on={on || undefined} style={{ '--acts': acts.length, '--act': act } as CSSProperties}>
+      {acts.map(({ name, result }, i) => (
+        <button key={name} type="button" aria-pressed={on && i === act} onClick={() => scene.play(i)}>
+          {name} {result && <span key={result}>{result}</span>}
+        </button>
+      ))}
     </div>
   );
 }
 
+/** What is happening on the stage. Screen readers hear it once the visitor has picked something. */
+function Caption({ scene }: { scene: Scene }) {
+  useScene(scene);
+  return <p className="said" aria-live={scene.alone ? 'off' : 'polite'}><span key={scene.said}>{scene.said}</span></p>;
+}
+
+/** Connects a scene that has a time with the slider in its section. Time stands still while someone holds the slider, or is on it with the keyboard. */
+function slide(time: Time, slider: HTMLInputElement) {
+  time.slider = slider;
+  slider.oninput = () => time.seek(slider.valueAsNumber);
+  slider.onpointerdown = () => { time.held = true; };
+  slider.onfocus = () => { time.held ||= slider.matches(':focus-visible'); };
+  slider.onpointerup = slider.onpointercancel = slider.onblur = () => { time.held = false; };
+}
+
 /** Every section of the page has these parts, in this order. `note` is about the scene, so it needs JavaScript too. */
-function Step({ id, title, where, text, controls, note, more, stack }: {
-  id: string; title: string; where: ReactNode; text: ReactNode; controls: () => ReactNode; note?: string; more?: [string, ReactNode]; stack: ReactNode;
+function Step({ id, title, where, text, note, more, stack }: {
+  id: string; title: string; where: ReactNode; text: ReactNode; note: string; more?: [string, ReactNode]; stack: ReactNode;
 }) {
+  const { scene } = SECTIONS.find((section) => section.id === id)!;
   return (
     <section className="step" id={id} data-scene={id} aria-labelledby={`${id}-title`}>
       <div>
         <h2 id={`${id}-title`}>{title}</h2>
         <p className="where">{where}</p>
         <p>{text}</p>
-        <Panel scene={SECTIONS.find((section) => section.id === id)!.scene} controls={controls} />
-        {note && <p className="note live">{note}</p>}
+        <Acts scene={scene} />
+        {/* Lies on the line that the scene keeps free for it (see Stage) */}
+        {scene.time && <input type="range" className="time live" aria-label={scene.time.name} min={0} max={1} step="any" defaultValue={0} />}
+        <p className="note live">{note}</p>
         {more && <details><summary>{more[0]}</summary>{more[1]}</details>}
         <p className="note">{stack}</p>
       </div>
     </section>
-  );
-}
-
-/** One of several, like tabs: the chosen one is inverted */
-function Choice({ label, options, chosen, choose, tall }: { label: string; options: string[]; chosen: number; choose: (i: number) => void; tall?: boolean }) {
-  return (
-    <div className={tall ? 'choice tall' : 'choice'} role="group" aria-label={label}>
-      {options.map((name, i) => <button key={name} type="button" aria-pressed={i === chosen} onClick={() => choose(i)}>{name}</button>)}
-    </div>
   );
 }
 
@@ -115,30 +131,37 @@ function CopyAddress() {
   return <button type="button" onClick={copy} aria-live="polite">{label}</button>;
 }
 
-const everySecond = (ear: () => void) => { const timer = setInterval(ear, 1000); return () => clearInterval(timer); };
+const often = (ear: () => void) => { const timer = setInterval(ear, 200); return () => clearInterval(timer); };
 const visit = () => {
   const { served, stopped } = platform;
-  const stops = stopped === 0 ? 'Nobody stopped a server.' : `You stopped ${stopped === 1 ? 'one server' : `${stopped} servers`}.`;
-  return `${served.toLocaleString('en-US')} requests served while you were here. ${stops} None were lost.`;
+  const stops = stopped ? `You stopped ${stopped === 1 ? 'one server' : `${stopped} servers`}, and no request was lost.` : 'No request was lost.';
+  return `${served.toLocaleString('en-US')} requests served while you were here. ${stops}`;
 };
 
 export default function App() {
   const canvas = useRef<HTMLCanvasElement>(null), glass = useRef<HTMLCanvasElement>(null), room = useRef<HTMLDivElement>(null), stage = useRef<Stage>(null);
   const [now, setNow] = useState(0), [paused, setPaused] = useState(false);
   const dark = useDark(), calm = useCalm();
-  const visited = useSyncExternalStore(everySecond, visit, () => '');
+  const visited = useSyncExternalStore(often, visit, () => '');
 
   useEffect(() => {
     const show = stage.current = new Stage(canvas.current!, glass.current!, room.current!, SECTIONS.map(({ scene }) => scene));
     const sizes = new ResizeObserver(() => show.resize());
     sizes.observe(canvas.current!);
+    // On small phones the stage starts below the first screen, so the opening's story waits until it has come up
+    const view = new IntersectionObserver(([{ intersectionRatio }]) => { platform.unseen = intersectionRatio < 0.6; }, { threshold: 0.6 });
+    view.observe(canvas.current!);
+    for (const { id, scene } of SECTIONS) if (scene.time) slide(scene.time, document.querySelector(`#${id} .time`)!);
 
     // The scene follows the last section, or job, that has scrolled up far enough to be read
     const marks = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
     let current: HTMLElement | undefined, wait = 0;
+    const line = (mark: HTMLElement) => innerHeight * (mark.dataset.job && getComputedStyle(canvas.current!.parentElement!).position === 'fixed' ? 0.36 : 0.7);
+    career.open = (job) => {
+      const mark = marks.find((m) => m.dataset.job === String(job))!;
+      scrollBy({ top: mark.getBoundingClientRect().top - line(mark) + innerHeight * 0.06, behavior: show.calm ? 'instant' : 'smooth' });
+    };
     const follow = () => {
-      const beside = getComputedStyle(canvas.current!.parentElement!).position === 'fixed';
-      const line = (mark: HTMLElement) => innerHeight * (mark.dataset.job && beside ? 0.36 : 0.7);
       const mark = marks.filter((m) => m.getBoundingClientRect().top < line(m)).pop() ?? marks[0];
       if (mark === current) return;
       current = mark;
@@ -147,6 +170,7 @@ export default function App() {
         const next = SECTIONS.findIndex(({ id }) => id === mark.dataset.scene);
         show.show(SECTIONS[next].scene);
         career.point(Number(mark.dataset.job ?? 0));
+        for (const other of marks) other.toggleAttribute('data-now', other.id === mark.dataset.scene);
         setNow(next);
       }, 90);
     };
@@ -156,6 +180,7 @@ export default function App() {
     return () => {
       show.end();
       sizes.disconnect();
+      view.disconnect();
       clearTimeout(wait);
       removeEventListener('scroll', follow);
       removeEventListener('resize', follow);
@@ -167,6 +192,14 @@ export default function App() {
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta, i) => { meta.media = dark === !i ? 'all' : 'not all'; });
   }, [dark]);
 
+  /** Using anything in a scene starts it again if it was paused, and brings it into view if it's still further down on a phone */
+  const use = (e: MouseEvent) => {
+    if (!(e.target as Element).closest('.acts button, .stage')) return;
+    setPaused(false);
+    const hidden = canvas.current!.getBoundingClientRect().bottom - innerHeight;
+    if (hidden > 0) scrollBy({ top: hidden, behavior: calm ? 'instant' : 'smooth' });
+  };
+
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -177,11 +210,13 @@ export default function App() {
           <a href={GITHUB}>GitHub</a>
           <a href={LINKEDIN}>LinkedIn</a>
         </nav>
-        <div className="theme"><Choice label="Theme" options={['Dark', 'Light']} chosen={dark ? 0 : 1} choose={(i) => setDark(!i)} /></div>
+        <div className="choice theme" role="group" aria-label="Theme">
+          <button type="button" aria-pressed={dark} onClick={() => setDark(true)}>Dark</button>
+          <button type="button" aria-pressed={!dark} onClick={() => setDark(false)}>Light</button>
+        </div>
       </header>
 
-      {/* Using anything in a scene starts it again if it was paused */}
-      <main id="main" onClick={(e) => { if ((e.target as Element).closest('.panel button, .stage')) setPaused(false); }}>
+      <main id="main" onClick={use}>
         <section className="opening" id="top" data-scene="top">
           <div>
             <h1>Can İlgu <span>Senior Software Engineer</span></h1>
@@ -189,24 +224,19 @@ export default function App() {
               I've been a software engineer for 6+ years, mostly on backends. At ARQH in Zurich I built one Azure platform and
               most of a second. <span className="live">A simplified version is running on this page.</span>
             </p>
-            <Panel
-              scene={platform}
-              controls={() => <>
-                <button type="button" onClick={() => platform.stopOne()}>Stop a server</button>
-                <button type="button" onClick={() => platform.spike()}>Send more traffic</button>
-              </>}
-            />
+            <Acts scene={platform} />
             <p className="note less">
-              {calm ? 'Slower, because your system asks for less motion.' : 'Your system asks for less motion.'}{' '}
+              Your system asks for less motion.{' '}
               <button type="button" className="plain" onClick={() => setCalm(!calm)}>{calm ? 'Show full motion' : 'Show less motion'}</button>
             </p>
             <p className="note">İzmir, Türkiye (UTC+3). Open to remote work or relocation.</p>
           </div>
         </section>
 
-        <div className="stage" aria-hidden="true">
-          <canvas ref={canvas} />
-          <canvas ref={glass} />
+        <div className="stage">
+          <canvas ref={canvas} aria-hidden="true" />
+          <canvas ref={glass} aria-hidden="true" />
+          <Caption scene={SECTIONS[now].scene} />
           <div className="room" ref={room} />
         </div>
 
@@ -233,10 +263,7 @@ export default function App() {
             For ARQH I built an Azure platform that gives each customer its own cluster, and most of a second one that customers
             share. I proposed sharing because the newer product runs many AI agents, which ran short of memory and request capacity.
           </>}
-          controls={() => <>
-            <Choice label="Clusters" options={['One each', 'One shared']} chosen={clusters.shared ? 1 : 0} choose={(i) => clusters.share(!!i)} />
-            <button type="button" onClick={() => clusters.burst()}>Make customer 3 busy</button>
-          </>}
+          note="Every dot is a request. The seconds are measured in this model, not in production."
           more={["When I'd pick each", (
             <dl className="trade">
               <dt>Separation</dt><dd><b>Each</b> Own nodes, network and secrets</dd><dd><b>Shared</b> Row-level security in PostgreSQL</dd>
@@ -256,7 +283,7 @@ export default function App() {
             On the first platform, an image is built once. Production gets the one that dev already ran, and a gate checks its
             digest and the database migration version before anything deploys.
           </>}
-          controls={() => <button type="button" onClick={() => release.rebuild()}>Try a rebuilt image</button>}
+          note="A row of dots is an image, and its pattern is the digest."
           more={['What else the platform does', <>
             <p>One Bicep template and one Helm chart give each customer its own nodes, secrets and backups, in the region it works in.</p>
             <p>KEDA adds workers for heavy jobs as their queue grows. They have their own nodes, so they never compete with the web app.</p>
@@ -273,11 +300,7 @@ export default function App() {
             I built the event bus that ARQH's Python services use to pass events to each other. Each group of workers keeps its own
             place in the stream, so a slow group doesn't hold up the others.
           </>}
-          controls={() => <>
-            <button type="button" onClick={() => events.break()}>Send a broken message</button>
-            <button type="button" onClick={() => events.toggle()}>{events.stopped ? 'Start group B' : 'Stop group B'}</button>
-          </>}
-          note="In this model, a broken message gets three tries."
+          note="Every dot is a message. In this model, a broken one gets three tries."
           more={['What else I built there', (
             <p>The route-optimization service, and the workers that keep shared state in MongoDB.</p>
           )]}
@@ -293,8 +316,7 @@ export default function App() {
             found a leak of 2&nbsp;MB per minute and suggested a fix. A CMRE colleague wrote it, and I verified that memory stayed near
             300&nbsp;MB.
           </>}
-          controls={() => <button type="button" onClick={() => leak.start()}>Start over</button>}
-          note="Calculated from the leak rate and the level after the fix. Not a recording."
+          note="Every dot is 2 MB. The two limits are examples. The rest is calculated from the leak rate and the level after the fix."
           stack="Python. A two-month remote contract alongside ARQH, agreed with both"
         />
 
@@ -306,7 +328,7 @@ export default function App() {
             I owned the integration that sends usage records to Mobileum's billing analytics: the vendor meetings, the servers and
             the pipeline. It makes 20-minute files, because longer ones got corrupted. It's still in production.
           </>}
-          controls={() => <button type="button" onClick={() => records.start()}>Start the day over</button>}
+          note="Every dot is a record from one subscriber. The day and the broken file are made up."
           more={['The way of a record', <>
             <ol className="way">
               <li>The network writes voice, SMS and data records, 2G to 5G.</li>
@@ -328,8 +350,7 @@ export default function App() {
             Researchers use it to search brain and breast cancer datasets from more than ten portals. The agent I built combines
             vector search, reranking and SQL that a language model writes. Only read-only queries get through.
           </>}
-          controls={() => <Choice tall label="Question" options={QUESTIONS.map(({ asked }) => asked)} chosen={search.question} choose={(i) => search.ask(i)} />}
-          note="The questions and rows are made up."
+          note="Every dot is a row. The questions and rows are made up."
           stack="Python, FastAPI, LangGraph, PostgreSQL. Still in production"
         />
 
@@ -341,7 +362,6 @@ export default function App() {
             Doctors photograph the scalp through a lens on the phone. I fine-tuned the three YOLO models that run on the device and
             measure follicle density and hair thickness.
           </>}
-          controls={() => <button type="button" onClick={() => photos.shoot()}>Take another photo</button>}
           note="The photos are drawn by this page."
           stack="Kotlin, Jetpack Compose, YOLO, PyTorch ExecuTorch, FastAPI. Still in production"
         />
@@ -354,7 +374,7 @@ export default function App() {
             One call adds my library, fastapi-observer, to a FastAPI app. When something is wrong, a log line names the cause and the
             line of code. GenfoQuest's search agent runs it in production.
           </>}
-          controls={() => <Choice label="Code" options={['As written', 'After the fix']} chosen={observer.fixed ? 1 : 0} choose={(i) => observer.fix(!!i)} />}
+          note="The order and its 12 items are an example."
           more={['The Grafana dashboard that comes with it', (
             <img
               src="/grafana-dashboard.jpg" width="1640" height="464" loading="lazy"
@@ -372,8 +392,7 @@ export default function App() {
             I spent two years on the instrument cluster and the infotainment system, following MISRA and AUTOSAR practices. I started
             as an intern. Later I managed 3 to 4 developers and reviewed supplier proposals.
           </>}
-          controls={() => <button type="button" onClick={() => car.drive(!car.driving)}>{car.driving ? 'Brake' : 'Drive'}</button>}
-          note="Drawn for this page. The car's real display looks different."
+          note="Drawn for this page, with made-up numbers. The car's real display looks different."
           stack="Qt, C++, QML, Python"
         />
 
@@ -389,7 +408,6 @@ export default function App() {
                 </li>
               ))}
             </ol>
-            <p className="note">Where jobs overlap, the employers knew and agreed.</p>
             <h3>Education</h3>
             <p>
               MTech in Information Technology, Eastern Mediterranean University, 2025. My thesis was a deep learning driving model,
@@ -406,10 +424,8 @@ export default function App() {
             <h2 id="contact-title">Contact</h2>
             <p>I'm open to senior and principal engineering roles, remote or with relocation.</p>
             <p className="address"><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
-            <div className="panel">
-              <div className="controls"><CopyAddress /></div>
-              <p className="said">{visited}</p>
-            </div>
+            <p className="live"><CopyAddress /></p>
+            <p className="live">{visited}</p>
             <p className="note"><a href={LINKEDIN}>LinkedIn</a>, <a href={GITHUB}>GitHub</a>, <a href="https://www.upwork.com/freelancers/~0136472a1b8e5766da">Upwork</a></p>
           </div>
         </section>
