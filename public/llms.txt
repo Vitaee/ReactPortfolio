@@ -1,42 +1,29 @@
-# Can İlgu — Senior Software Engineer
+# Can İlgu, Senior Software Engineer
 
-> I'm Can İlgu, a software engineer with 6+ years of experience. At ARQH in Zurich I built the multi-region Azure platform the company's products run on, with one AKS cluster per customer. I also build and maintain the full stack of a logistics dashboard for Swiss regional transport networks. Before ARQH I spent two years on safety-critical instrument-cluster software at Günsel Electric Vehicles, worked on billing systems at Vodafone Northern Cyprus and built production backends for GenfoQuest, a genomics startup. I wrote and maintain the open-source `fastapi-observer` library on PyPI. I'm based in Kyrenia, Cyprus (UTC+2/+3) and open to remote work worldwide or relocation to the EU or UK.
+> I'm a software engineer with 6+ years of experience, mostly on backends. I live in İzmir, Türkiye (UTC+3), and I'm open to remote work and to relocating.
 
-## Flagship Systems & Architecture
+The full page is at https://canilgu.dev/ and can be read without JavaScript. This is a short version of it.
 
-- [fastapi-observer](https://pypi.org/project/fastapi-observer/): One-call observability for FastAPI (`install_observability(app)`): JSON request logs with request IDs, Prometheus metrics and OpenTelemetry traces, with sensitive data redacted by default. Published on PyPI; source at https://github.com/Vitaee/FastapiObserver.
-- [ARQH Swiss Logistics Platform](https://canilgu.dev/#systems): Real-time transportation management and analytics platform for Swiss regional transportation networks. FastAPI microservices on Kubernetes with horizontal pod autoscaling; vehicle telemetry writes and dispatch reads on separate paths; Redis Pub/Sub for real-time event processing; region-partitioned MongoDB with geo-spatial queries across cantons.
-- [Multi-Region Azure AKS Platform](https://canilgu.dev/#systems): Per-customer AKS clusters across three European regions, provisioned with Bicep for dev, staging and production. GitHub Actions builds images into Azure Container Registry; beta, rc and stable git tags release to dev, staging and production, and production runs the exact image digests that passed dev. HPA, KEDA and cluster autoscaling, default-deny NetworkPolicies, and Key Vault secrets through workload identity.
-- [Günsel Electric Vehicles Digital Instrument Cluster](https://canilgu.dev/#systems): Safety-critical digital instrument cluster (DIC) software in C++ / Qt / QML for electric vehicles, following MISRA C++ guidelines in a design layered like AUTOSAR, with the UI kept at 60 fps.
-- [Autonomous Driving with Deep Learning in CARLA](https://canilgu.dev/#systems): MTech thesis that implemented and evaluated an end-to-end deep learning driving model in the CARLA simulator, in bad weather and at busy intersections.
+## Work
 
-## Core Technical Proficiencies
+- ARQH, Zurich (Senior Full Stack Engineer, March 2026 to now, remote): I built the Azure platform that gives each customer its own Kubernetes cluster, and most of a second one where all customers share a cluster. I proposed the shared one because a product that runs many AI agents ran short of memory and request capacity. On the first platform, production runs the exact image that dev already ran. I also built the event bus that ARQH's Python services use to pass events to each other, on Redis Streams, with a dead-letter queue for messages that keep failing. The route-optimization service is mine too, and I work on logistics dashboards for Swiss regional transport operators.
+- NATO CMRE, La Spezia (Senior Backend Engineer, October to November 2026, remote contract alongside ARQH): I refactored the Python backend of a maritime command-and-control platform while it moved to containers. In testing I found a memory leak of 2 MB per minute and suggested how to fix it. A CMRE colleague wrote the fix, and I verified that memory stayed near 300 MB.
+- GenfoQuest Analytica, İzmir (Full Stack Engineer, September 2025 to March 2026): I led a developer and an intern. I built a search agent for cancer research data that rejects any generated SQL that isn't read-only, and a hair analysis product with three YOLO models that run on an Android phone. Both are still in production.
+- Vodafone Northern Cyprus, Nicosia (Invoice Assurance & Software Support Specialist, September 2023 to January 2026): I built the pipeline that feeds the usage records of 245,000 subscribers to Mobileum's billing analytics, and the Java API gateway to the core subscriber platform.
+- Günsel Electric Vehicles, Cyprus (Software Engineer, May 2021 to August 2023): I built instrument cluster and infotainment software in Qt, C++ and QML, following MISRA and AUTOSAR practices, and managed 3 to 4 developers.
+- Part-time and contract work (March 2022 to August 2024, alongside the jobs above): Bluedot, Özgür Yazılım, Budapest University of Technology and Economics, ArabanaGelsin and Wallmer Promotion.
 
-- **Software Architecture & Patterns**: CQRS, Hexagonal (Ports & Adapters), Domain-Driven Design (DDD), Test-Driven Development (TDD), Microservices Architecture, Event-Driven Architecture.
-- **Languages & Frameworks**: Python (FastAPI, Django, AsyncIO, Typing), TypeScript (React, Next.js, Hono.js), C++ (Qt, QML, Embedded Systems), SQL (PostgreSQL, PL/SQL), PHP (Laravel, Modern Serverless Bref).
-- **Runtimes & Tooling**: Bun.sh CLI, Node.js, Docker, Git.
-- **Data & Infrastructure**: Redis Pub/Sub, MongoDB (geo-spatial queries, region partitioning), PostgreSQL Concurrency Optimization, RabbitMQ, Celery.
-- **Cloud & DevOps**: Azure (AKS, ACR, Bicep, Key Vault, Private Endpoints, Workload Identity), Helm, HPA/KEDA autoscaling, GitHub Actions tag-driven releases (Dev / Staging / Prod) promoted by image digest, AWS (Lambda, Serverless, EC2).
-- **Standards**: AUTOSAR, MISRA C++.
+## Open source
 
-## Professional Experience
+- [fastapi-observer](https://pypi.org/project/fastapi-observer/): My library for FastAPI. One call adds JSON request logs, Prometheus metrics and OpenTelemetry traces, and it names the cause of slow requests, such as repeated database queries. [Source](https://github.com/Vitaee/FastapiObserver), [docs](https://vitaee.github.io/FastapiObserver/).
 
-- **ARQH (Zurich, Switzerland)** — *Senior Full Stack Engineer (2026 – Present)*: Building distributed logistics backends for Swiss regional transportation networks, and the multi-region Azure AKS platform they run on (Bicep, GitHub Actions, digest-pinned releases).
-- **GenfoQuest Analytica (Izmir, Turkey)** — *Full Stack Engineer (2025 – 2026)*: Built three secure production backends for patient-level genomics data, and created and open-sourced `fastapi-observer`.
-- **Vodafone Northern Cyprus** — *Invoice Assurance & Software Support Specialist (2023 – 2025)*: Tuned SQL queries in the billing systems and ran compliance checks so campaigns and tariffs matched the invoice assurance system.
-- **Günsel Electric Vehicles** — *Software Engineer (2021 – 2023)*: Built safety-critical digital instrument cluster software, following MISRA C++ guidelines and AUTOSAR-style layering.
-- **Independent Contractor** — *Part-time, alongside full-time roles (2020 – 2024)*: Built serverless APIs (AWS Lambda with Bref), Django backends and ML DevOps pipelines.
+## Education
 
-## Academic Background & Endorsements
+- MTech in Information Technology, Eastern Mediterranean University, 2025. Thesis: a deep learning driving model in the CARLA simulator.
+- BSc in Software Engineering, Near East University, 2023.
 
-- **MTech in Information Technology**: Eastern Mediterranean University (Thesis: Autonomous Vehicle Perception via Deep Learning in CARLA Simulator).
-- **BSc in Software Engineering**: Near East University.
-- **Academic Endorsement**: Prof. Philip Treleaven (Director of Financial Computing Centre, University College London).
+## Contact
 
-## Contact & Profiles
-
-- Website: https://canilgu.dev
 - Email: canilguu@gmail.com
-- GitHub: https://github.com/Vitaee
-- LinkedIn: https://linkedin.com/in/can-ilgu-657730198
-- Full Machine-Readable Profile: https://canilgu.dev/llms-full.txt
+- [LinkedIn](https://www.linkedin.com/in/can-ilgu-657730198/)
+- [GitHub](https://github.com/Vitaee)

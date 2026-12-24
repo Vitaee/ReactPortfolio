@@ -1,287 +1,194 @@
-@import "tailwindcss";
+/* B612, © 2012 The B612 Project Authors (github.com/polarsys/b612), SIL Open Font License 1.1.
+   It has no İ or ı, so the two small "tr" files add them, drawn from its own I and i. */
+@font-face { font-family: B612; font-weight: 400; font-display: swap; src: url("./fonts/b612-400.woff2"); }
+@font-face { font-family: B612; font-weight: 700; font-display: swap; src: url("./fonts/b612-700.woff2"); }
+@font-face { font-family: B612; font-weight: 400; font-display: swap; src: url("./fonts/b612-tr-400.ttf"); unicode-range: U+130-131; }
+@font-face { font-family: B612; font-weight: 700; font-display: swap; src: url("./fonts/b612-tr-700.ttf"); unicode-range: U+130-131; }
 
-@custom-variant dark (&:is(.dark *));
+/* Registered as colours, so that they can fade when the theme changes and the canvas can read them */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --soft { syntax: "<color>"; inherits: true; initial-value: #aaa; }
+@property --box { syntax: "<color>"; inherits: true; initial-value: #222; }
+@property --track { syntax: "<color>"; inherits: true; initial-value: #175; }
+@property --dot { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --bad { syntax: "<color>"; inherits: true; initial-value: #fa5; }
+@property --go { syntax: "<color>"; inherits: true; initial-value: #7d9; }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
+/* Eight roles, each with its light and its dark colour. Page and canvas use nothing else. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f7f5, #0a0b0b);
+  --ink: light-dark(#101613, #f2f5f3);
+  --soft: light-dark(#52605a, #a6b0ac);
+  --box: light-dark(#e2e9e4, #1c2120); /* something that does work: a server, a file, a button */
+  --track: light-dark(#469f74, #20795a); /* where work moves and waits */
+  --dot: light-dark(#101613, #fff); /* the work itself */
+  --bad: light-dark(#c2410c, #f5a553); /* failed or blocked, always with a cross */
+  --go: light-dark(#0b7345, #6fd39b); /* links, focus, and what passed a check */
+  transition: --bg .3s, --ink .3s, --soft .3s, --box .3s, --track .3s, --dot .3s, --bad .3s, --go .3s;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --side: min(1.25rem, 5.2vw); /* page margin */
+  --stage: 48svh; /* its height on phones */
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
-/*
- * Terminal Dark Theme
- * Color palette: near-black + neon green accent
- */
-@layer base {
-  :root {
-    --background: #09090b;
-    --foreground: #fafafa;
-    --card: #111114;
-    --card-foreground: #fafafa;
-    --popover: #121215;
-    --popover-foreground: #fafafa;
-    --primary: #22c55e;
-    --primary-foreground: #052e16;
-    --secondary: rgba(255, 255, 255, 0.04);
-    --secondary-foreground: #a1a1aa;
-    --muted: rgba(255, 255, 255, 0.04);
-    --muted-foreground: #71717a;
-    --accent: rgba(34, 197, 94, 0.08);
-    --accent-foreground: #4ade80;
-    --destructive: #ef4444;
-    --destructive-foreground: #fafafa;
-    --border: rgba(255, 255, 255, 0.08);
-    --input: rgba(255, 255, 255, 0.08);
-    --ring: #22c55e;
-    --radius: 0.625rem;
+* { box-sizing: border-box; }
+/* Links jump without scrolling past everything in between. The dots show the way from one scene to the next. */
+html { background: var(--bg); color: var(--ink); scroll-padding-top: calc(var(--stage) + 3rem); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 1.0625rem/1.6 B612, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ol, dl, dd { margin: 0; }
+ol { padding: 0; list-style: none; }
+
+h1 { font-size: clamp(3.75rem, min(8.2vw, 12.5svh), 7.5rem); line-height: 1; letter-spacing: -.035em; }
+h1 span { display: block; margin-top: .5em; font-size: .35em; line-height: 1.2; font-weight: 400; letter-spacing: -.015em; color: var(--soft); }
+.lead { font-size: 1.1875rem; line-height: 1.55; }
+h2 { font-size: clamp(1.75rem, 1.25rem + 1.7vw, 2.75rem); line-height: 1.15; letter-spacing: -.022em; text-wrap: balance; }
+h3 { font-size: 1.0625rem; line-height: 1.6; }
+p { text-wrap: pretty; }
+a { color: inherit; text-decoration-color: var(--go); text-decoration-thickness: 2px; text-underline-offset: .3em; }
+a:hover { color: var(--go); }
+:focus-visible { outline: 2px solid var(--go); outline-offset: 3px; border-radius: 4px; }
+
+button {
+  font: inherit; line-height: 1.3; color: var(--ink); background: var(--box); border: 0; border-radius: 10px; min-height: 2.75rem; padding: .4rem 1.1rem;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: scale .12s;
+}
+button:hover { background: color-mix(in srgb, var(--box), var(--ink) 16%); }
+button:active { scale: .97; }
+button.plain { padding: 0; min-height: 0; background: none; text-align: left; color: var(--ink); text-decoration: underline 2px var(--go); text-underline-offset: .3em; }
+
+.choice { display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--box); }
+.choice button { position: relative; min-height: 2.25rem; padding: .2rem .9rem; border-radius: 8px; background: none; }
+.choice button::after { content: ""; position: absolute; inset: -4px -1px; } /* a finger can miss by a little */
+.choice button:hover { background: color-mix(in srgb, var(--box), var(--ink) 16%); }
+.choice button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.choice.tall { flex-direction: column; }
+.choice.tall button { min-height: 2.75rem; text-align: left; }
+/* The theme's own switch knows its state from the colours, so it is right before any script runs */
+.theme button:first-child, .theme button:first-child[aria-pressed] { background: light-dark(transparent, var(--ink)); color: light-dark(var(--ink), var(--bg)); }
+.theme button:last-child, .theme button:last-child[aria-pressed] { background: light-dark(var(--ink), transparent); color: light-dark(var(--bg), var(--ink)); }
+
+.skip { position: absolute; z-index: 3; left: var(--side); top: -5rem; padding: .6rem 1rem; background: var(--bg); }
+.skip:focus { top: .4rem; }
+
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .75rem; padding: .5rem var(--side); font-size: .9375rem; }
+header a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--soft); text-decoration: none; }
+header a:hover { color: var(--ink); }
+header nav { display: flex; gap: clamp(.6rem, 4vw, 1.75rem); }
+header .choice button { padding-inline: .7rem; }
+header .name { display: none; color: var(--ink); font-weight: 700; }
+
+/* The page on phones: the stage stays on top, with its bar below it, and the text runs under both */
+.opening { padding: 1.5rem var(--side) 1.5rem; }
+.stage { position: sticky; top: 0; z-index: 1; height: var(--stage); background: var(--bg); overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage canvas + canvas { pointer-events: none; }
+.room { position: absolute; inset: .75rem 1.1rem .5rem; pointer-events: none; }
+.step { padding: 1.75rem var(--side) 4.5rem; min-height: 76svh; }
+section p, .panel, details { margin-top: 1rem; }
+.step .where { margin-top: .6rem; color: var(--soft); }
+.note { font-size: .9375rem; color: var(--soft); }
+.less { display: none; }
+
+.controls { display: flex; flex-wrap: wrap; gap: .6rem; }
+.panel { margin-top: 1.4rem; }
+.said { min-height: 3.2em; }
+
+details { border-top: 1px solid var(--box); }
+summary { display: flex; align-items: center; gap: .7rem; min-height: 2.75rem; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; flex: none; width: .7rem; height: .7rem; background: linear-gradient(var(--go) 0 0) 50% / 100% 2px no-repeat, linear-gradient(var(--go) 0 0) 50% / 2px 100% no-repeat; transition: rotate .2s; }
+details[open] summary::before { background-size: 100% 2px, 0 0; }
+summary:hover { color: var(--go); }
+details > :last-child { padding-bottom: 1rem; }
+details p, details ol, details dl { font-size: .9375rem; }
+details p { margin-top: .6rem; }
+details img { display: block; width: 100%; height: auto; margin-top: .5rem; padding: 0; margin-bottom: 1rem; }
+details + .note { margin-top: 0; padding-top: 1rem; border-top: 1px solid var(--box); }
+
+.trade { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem 1.25rem; }
+.trade dt { grid-column: 1 / -1; margin-top: .7rem; color: var(--soft); }
+.trade b { display: block; }
+.way { counter-reset: way; }
+.way li { position: relative; counter-increment: way; padding: .25rem 0 .25rem 1.9rem; }
+.way li::before { content: counter(way); position: absolute; left: 0; font-weight: 700; }
+
+.jobs { margin-top: 1.25rem; }
+.jobs li { padding-block: 1.1rem; border-top: 1px solid var(--box); }
+.jobs li p { margin-top: .3rem; }
+.jobs li .where { margin-top: 0; font-size: .9375rem; }
+.jobs ~ h3 { margin-top: 2rem; }
+.jobs ~ h3 + p { margin-top: .3rem; }
+.address { font-size: min(1.3rem, 6vw); }
+
+/* The bar: pause the scene, see where you are, go somewhere else. It fits on a phone however large the visitor sets the text. */
+.bar {
+  position: sticky; top: var(--stage); z-index: 1; display: flex; align-items: center; gap: .6em; height: min(3.25rem, 60px); padding-inline: var(--side);
+  font-size: min(1.0625rem, 4.6vw); background: var(--bg); border-bottom: 1px solid var(--box);
+}
+.bar button { display: flex; align-items: center; gap: .6em; min-height: 44px; padding-inline: 1.05em; }
+.bar svg { width: .75em; height: .75em; fill: currentColor; }
+.play { min-width: 6.2em; }
+.here { margin-left: auto; }
+.here::after { content: ""; width: .42em; height: .42em; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; }
+
+#sections a { color: var(--soft); text-decoration: none; }
+#sections a:hover, #sections [aria-current] { color: var(--ink); }
+#sections:popover-open {
+  position: fixed; inset: auto 0 0; width: auto; max-height: 90svh; margin: 0; border: 0; padding: 1rem var(--side) 1.5rem; border-radius: 20px 20px 0 0;
+  display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.25rem; background: var(--box); color: var(--ink);
+}
+#sections:popover-open a { display: flex; align-items: center; min-height: 2.75rem; }
+#sections:popover-open [aria-current] { font-weight: 700; }
+#sections::backdrop { background: rgb(0 0 0 / .45); }
+
+/* The page on larger screens, and on phones held sideways: the stage fills the window and the text runs beside the scene */
+@media (min-width: 56rem), (min-width: 40rem) and (max-height: 30rem) {
+  :root { --side: max(4vw, 50vw - 44rem); --text: min(28rem, 36vw); --top: 3.75rem; --bottom: 4.25rem; }
+  html { scroll-padding: var(--top) 0 var(--bottom); }
+  header { position: sticky; top: 0; z-index: 2; height: var(--top); background: var(--bg); justify-content: flex-start; gap: 1.75rem; font-size: 1rem; }
+  header .name { display: inline-flex; margin-right: auto; }
+
+  .stage { position: fixed; z-index: 0; inset: var(--top) 0 var(--bottom); height: auto; }
+  .room { inset: 1.25rem var(--side) 1.25rem calc(var(--side) + var(--text) + 5vw); }
+  .opening, .step { position: relative; z-index: 1; width: var(--text); margin-left: var(--side); padding: 0; }
+  .opening { --pad: clamp(1.5rem, 14svh - 4rem, 9svh); width: min(36rem, 41vw); min-height: calc(100svh - var(--top)); padding-top: var(--pad); }
+  .opening > div { position: relative; }
+  /* The incoming track runs 13.5 dots above the stage's lower edge (platform.ts). In a low window the text reaches it, and then the whole column covers it. */
+  .opening > div::before {
+    --u: clamp(3px, min(100vw / 165, (100svh - var(--top) - var(--bottom)) / 84), 10px);
+    content: ""; position: absolute; z-index: -1; inset: 0 0 auto calc(-1 * var(--side)); background: var(--bg);
+    height: clamp(0px, (100% + var(--top) + var(--pad) + 13.5 * var(--u) + var(--bottom) + .5rem - 100svh) * 999, 100svh);
   }
+  .step { min-height: 108svh; padding-top: 9svh; }
+  .step > div { background: var(--bg); box-shadow: 0 0 0 1.25rem var(--bg); }
+  #contact { min-height: calc(100svh - var(--top)); padding-bottom: calc(var(--bottom) + 1.5rem); } /* the bar never covers the last lines */
+
+  .bar { position: fixed; z-index: 2; inset: auto 0 0; height: var(--bottom); border-bottom: 0; }
+  .here { margin-left: 0; }
+}
+@media (min-width: 40rem) and (max-height: 30rem) {
+  :root { --top: 3rem; --bottom: 3.25rem; }
+  header { padding-block: 0; }
+  .room { inset-block: .5rem; }
 }
 
-html {
-  scroll-behavior: smooth;
+/* Wide enough for all names: the bar is a track with a hole for each section, and a dot in the current one */
+@media (min-width: 72rem) {
+  .bar { gap: 2rem; }
+  .bar .here { display: none; }
+  #sections { position: relative; inset: auto; flex: 1; width: auto; height: auto; margin: 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit; display: grid; grid-template-columns: repeat(12, 1fr); }
+  #sections::before { content: ""; position: absolute; top: .5rem; left: calc(100% / 24); right: calc(100% / 24); height: .625rem; border-radius: 1rem; background: var(--track); }
+  #sections::after { content: ""; position: absolute; top: .3125rem; left: calc((var(--now) + .5) * 100% / 12 - .5rem); width: 1rem; height: 1rem; border-radius: 50%; background: var(--dot); transition: left .5s cubic-bezier(.6, 0, .2, 1); }
+  #sections a { display: block; position: relative; padding: 1.6rem 0 .3rem; text-align: center; font-size: .8125rem; line-height: 1.4; }
+  #sections a::before { content: ""; position: absolute; top: .125rem; left: 50%; width: 1.375rem; height: 1.375rem; translate: -50%; border-radius: 50%; background: var(--track); }
 }
 
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@media (scripting: none) {
+  .stage, .bar, .panel, .live, .theme { display: none; }
+  .step, .opening { width: auto; max-width: 42rem; min-height: 0 !important; padding-top: 3rem !important; }
 }
 
-/* ==========================================
-   SECTION DIVIDERS
-   ========================================== */
-.section-divider {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.08) 20%,
-    rgba(34, 197, 94, 0.2) 50%,
-    rgba(255, 255, 255, 0.08) 80%,
-    transparent
-  );
-}
-
-/* ==========================================
-   SCROLLBAR
-   ========================================== */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #0a0a0a;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-/* ==========================================
-   SELECTION HIGHLIGHT
-   ========================================== */
-::selection {
-  background: rgba(34, 197, 94, 0.3);
-  color: #fafafa;
-}
-
-/* ==========================================
-   CRAFT SURFACE STYLES
-   ========================================== */
-.surface-card {
-  background-color: #121215;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
-  transition: all 0.2s ease-out;
-}
-
-.surface-card:hover {
-  background-color: #16161a;
-  border-color: rgba(255, 255, 255, 0.14);
-}
-
-/* ==========================================
-   CMDK (COMMAND PALETTE) STYLES
-   ========================================== */
-[cmdk-overlay] {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  z-index: 9998;
-  animation: cmdk-fade 0.15s ease-out;
-}
-
-[cmdk-dialog] {
-  position: fixed;
-  top: 20%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 92%;
-  max-width: 640px;
-  background: #111114;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
-  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  overflow: hidden;
-  z-index: 9999;
-  animation: cmdk-scale 0.15s ease-out;
-}
-
-[cmdk-input] {
-  width: 100%;
-  padding: 16px 20px;
-  font-size: 15px;
-  color: #fafafa;
-  background: transparent;
-  border: none;
-  outline: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-[cmdk-input]::placeholder {
-  color: #71717a;
-}
-
-[cmdk-list] {
-  max-height: 360px;
-  overflow-y: auto;
-  padding: 8px;
-}
-
-[cmdk-group-heading] {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #71717a;
-  padding: 8px 12px 4px 12px;
-}
-
-[cmdk-item] {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 14px;
-  color: #d4d4d8;
-  cursor: pointer;
-  user-select: none;
-  transition: background 0.1s ease, color 0.1s ease;
-}
-
-[cmdk-item][data-selected="true"] {
-  background: rgba(34, 197, 94, 0.12);
-  color: #4ade80;
-}
-
-[cmdk-empty] {
-  text-align: center;
-  padding: 32px 16px;
-  color: #71717a;
-  font-size: 14px;
-}
-
-@keyframes cmdk-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes cmdk-scale {
-  from { opacity: 0; transform: translateX(-50%) scale(0.96); }
-  to { opacity: 1; transform: translateX(-50%) scale(1); }
-}
-
-/* ==========================================
-   SKIP TO CONTENT (A11Y)
-   ========================================== */
-.skip-to-content {
-  position: absolute;
-  top: -100%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #22c55e;
-  color: #052e16;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0 0 0.5rem 0.5rem;
-  font-weight: 600;
-  font-size: 0.875rem;
-  z-index: 9999;
-  transition: top 0.2s ease;
-  text-decoration: none;
-}
-
-.skip-to-content:focus {
-  top: 0;
-}
-
-/* ==========================================
-   FOCUS-VISIBLE STYLES (A11Y)
-   ========================================== */
-:focus-visible {
-  outline: 2px solid #22c55e;
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-/* Remove default outline for mouse users */
-:focus:not(:focus-visible) {
-  outline: none;
-}
-
-/* ==========================================
-   PREFERS-REDUCED-MOTION
-   ========================================== */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* ==========================================
-   ARCHITECTURE DIAGRAM (React Flow)
-   ========================================== */
-/* Touch screens: React Flow sets touch-action: none on its pane, which traps
-   the page scroll; let swipes scroll the page and the diagram strip instead */
-.flow-touch .react-flow__pane {
-  touch-action: manipulation;
-}
+@media (prefers-reduced-motion: reduce) { .less { display: block; } }

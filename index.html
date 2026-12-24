@@ -2,168 +2,61 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='bold' fill='%2322c55e' text-anchor='middle'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Can İlgu, Senior Software Engineer</title>
+    <meta name="description" content="I'm a software engineer with 6+ years of experience, mostly on backends. I built ARQH's Azure platform and the open-source library fastapi-observer." />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0a0b0b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f7f5" media="(prefers-color-scheme: light)" />
+    <!-- The theme a visitor chose, before anything is painted (see src/settings.ts) -->
+    <script>
+      try { for (const key of ['theme', 'motion']) if (localStorage[key]) document.documentElement.dataset[key] = localStorage[key] } catch { /* storage is blocked */ }
+    </script>
+    <link rel="canonical" href="https://canilgu.dev/" />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="Plain-text summary" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0b0b'/%3E%3Cpath d='M10 24V13Q10 10 13 10H22' fill='none' stroke='%2320795a' stroke-width='10' stroke-linecap='round'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='10' cy='23' r='3.6'/%3E%3Ccircle cx='22' cy='10' r='3.6'/%3E%3C/g%3E%3C/svg%3E" />
+    <link rel="preload" href="/src/fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/fonts/b612-700.woff2" as="font" type="font/woff2" crossorigin />
 
-    <!-- Primary Meta Tags -->
-    <title>Can İlgu — Senior Software Engineer</title>
-    <meta name="title" content="Can İlgu — Senior Software Engineer" />
-    <meta name="description" content="Software engineer, 6+ years. I built ARQH's Azure platform on AKS, wrote safety-critical embedded software for an EV maker, and created fastapi-observer." />
-    <meta name="keywords" content="Can İlgu, Can Ilgu, Senior Full Stack Engineer, Systems Engineer, Distributed Systems, CQRS, Hexagonal Architecture, Kubernetes, FastAPI, Django, TypeScript, React, Next.js, Hono.js, Bun.sh, PyPI fastapi-observer, Redis Pub/Sub, MongoDB, Azure, AKS, Azure Kubernetes Service, Bicep, Azure Container Registry, Helm, KEDA, GitHub Actions, DevOps, Platform Engineering, Infrastructure as Code, AUTOSAR, MISRA C++" />
-    <meta name="author" content="Can İlgu" />
-
-    <!-- Open Graph / Facebook -->
+    <!-- Link previews -->
     <meta property="og:type" content="profile" />
     <meta property="og:url" content="https://canilgu.dev/" />
-    <meta property="og:site_name" content="Can İlgu Portfolio" />
-    <meta property="og:title" content="Can İlgu — Senior Software Engineer" />
-    <meta property="og:description" content="Software engineer, 6+ years. I built ARQH's Azure platform on AKS, wrote safety-critical embedded software for an EV maker, and created fastapi-observer." />
+    <meta property="og:title" content="Can İlgu, Senior Software Engineer" />
+    <meta property="og:description" content="I'm a software engineer with 6+ years of experience, mostly on backends. I built ARQH's Azure platform and the open-source library fastapi-observer." />
     <meta property="og:image" content="https://canilgu.dev/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Can İlgu, Senior Software Engineer" />
+    <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://canilgu.dev/" />
-    <meta property="twitter:title" content="Can İlgu — Senior Software Engineer" />
-    <meta property="twitter:description" content="Software engineer, 6+ years. I built ARQH's Azure platform on AKS, wrote safety-critical embedded software for an EV maker, and created fastapi-observer." />
-    <meta property="twitter:image" content="https://canilgu.dev/og-image.png" />
-
-    <!-- Favicon & Canonical -->
-    <link rel="canonical" href="https://canilgu.dev/" />
-    <link rel="manifest" href="/site.webmanifest" />
-
-    <!-- AI Agent & LLM Discovery (llms.txt Standard) -->
-    <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM Context" />
-    <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="Full LLM Context" />
-
-    <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Person",
-          "@id": "https://canilgu.dev/#person",
-          "name": "Can İlgu",
-          "alternateName": ["Vitaee", "Can Ilgu"],
-          "url": "https://canilgu.dev",
-          "image": "https://avatars.githubusercontent.com/u/45064650?v=4",
-          "jobTitle": "Senior Full Stack Engineer",
-          "worksFor": {
-            "@type": "Organization",
-            "name": "ARQH",
-            "address": {
-              "@type": "PostalAddress",
-              "addressLocality": "Zurich",
-              "addressCountry": "Switzerland"
-            }
-          },
-          "sameAs": [
-            "https://www.linkedin.com/in/can-ilgu-657730198/",
-            "https://github.com/Vitaee",
-            "https://pypi.org/project/fastapi-observer/"
-          ],
-          "knowsAbout": [
-            "Distributed Systems",
-            "Command Query Responsibility Segregation (CQRS)",
-            "Hexagonal Architecture",
-            "Kubernetes Multi-Pod Scaling",
-            "Azure Kubernetes Service (AKS)",
-            "Bicep (Infrastructure as Code)",
-            "CI/CD with GitHub Actions",
-            "Test-Driven Development (TDD)",
-            "Python",
-            "FastAPI",
-            "Django",
-            "TypeScript",
-            "React",
-            "Next.js",
-            "Hono.js",
-            "Bun.sh",
-            "Redis Pub/Sub",
-            "MongoDB",
-            "PostgreSQL",
-            "C++",
-            "AUTOSAR",
-            "MISRA C++"
-          ],
-          "alumniOf": [
-            {
-              "@type": "EducationalOrganization",
-              "name": "Eastern Mediterranean University",
-              "award": "Master of Technology (MTech) in Information Technology"
-            },
-            {
-              "@type": "EducationalOrganization",
-              "name": "Near East University",
-              "award": "Bachelor of Science (BSc) in Software Engineering"
-            }
-          ]
-        },
-        {
-          "@type": "WebSite",
-          "@id": "https://canilgu.dev/#website",
-          "url": "https://canilgu.dev/",
-          "name": "Can İlgu Portfolio",
-          "description": "Portfolio of Can İlgu, senior software engineer.",
-          "author": {
-            "@id": "https://canilgu.dev/#person"
-          }
-        },
-        {
-          "@type": "ProfilePage",
-          "@id": "https://canilgu.dev/#webpage",
-          "url": "https://canilgu.dev/",
-          "name": "Can İlgu — Senior Software Engineer",
-          "isPartOf": {
-            "@id": "https://canilgu.dev/#website"
-          },
-          "about": {
-            "@id": "https://canilgu.dev/#person"
-          },
-          "mainEntity": {
-            "@id": "https://canilgu.dev/#person"
-          }
-        }
-      ]
+      "@type": "ProfilePage",
+      "url": "https://canilgu.dev/",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "Can İlgu",
+        "alternateName": ["Can Ilgu", "Vitaee"],
+        "url": "https://canilgu.dev/",
+        "image": "https://avatars.githubusercontent.com/u/45064650?v=4",
+        "jobTitle": "Senior Full Stack Engineer",
+        "worksFor": { "@type": "Organization", "name": "ARQH" },
+        "address": { "@type": "PostalAddress", "addressLocality": "İzmir", "addressCountry": "TR" },
+        "alumniOf": [
+          { "@type": "CollegeOrUniversity", "name": "Eastern Mediterranean University" },
+          { "@type": "CollegeOrUniversity", "name": "Near East University" }
+        ],
+        "sameAs": [
+          "https://www.linkedin.com/in/can-ilgu-657730198/",
+          "https://github.com/Vitaee",
+          "https://pypi.org/project/fastapi-observer/"
+        ]
+      }
     }
     </script>
-
-    <!-- Theme Color & Appearance -->
-    <meta name="theme-color" content="#09090b" />
-    <meta name="color-scheme" content="dark" />
-    
-    <!-- Robots -->
-    <meta name="robots" content="index, follow" />
   </head>
   <body>
-    <!-- Skip to content link for accessibility -->
-    <a href="#main-content" class="skip-to-content">Skip to main content</a>
-    
-    <!-- Semantic Fallback for Non-JS Crawlers & Readers -->
-    <noscript>
-      <div style="padding: 2rem; max-width: 800px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #fafafa; background: #09090b;">
-        <h1>Can İlgu — Senior Software Engineer</h1>
-        <p>I've been a software engineer for 6+ years, now at ARQH in Zurich, where I built the Azure platform the company's products run on. Each customer gets its own AKS cluster, and production runs the exact container images that already passed in dev. Earlier, I spent two years writing safety-critical instrument-cluster software for an electric vehicle maker, following MISRA and AUTOSAR practices. I also wrote and maintain <code>fastapi-observer</code>, an open-source observability library for FastAPI on PyPI.</p>
-        <hr style="border: 1px solid #27272a; margin: 1.5rem 0;" />
-        <h2>Current Role</h2>
-        <p><strong>Senior Full Stack Engineer</strong> at <strong>ARQH</strong> (Zurich, Switzerland) — Real-time logistics telemetry, multi-region Azure AKS platform (Bicep, GitHub Actions, digest-pinned releases), CQRS, Redis Pub/Sub, region-partitioned MongoDB.</p>
-        <h2>Technical Core</h2>
-        <p>Python (FastAPI, Django), TypeScript (React, Next.js, Hono.js), Bun.sh CLI, C++ (Qt/QML), PostgreSQL, MongoDB, Redis, Docker, Kubernetes, Azure (AKS, ACR, Bicep, Key Vault), Helm, GitHub Actions.</p>
-        <h2>Academic &amp; Endorsements</h2>
-        <p>MTech in Information Technology (CARLA Autonomous Driving Deep Learning Thesis). Endorsed by <strong>Prof. Philip Treleaven</strong>, Director of Financial Computing Centre at University College London (UCL).</p>
-        <h2>Direct Contact</h2>
-        <p>Email: <a href="mailto:canilguu@gmail.com" style="color: #22c55e;">canilguu@gmail.com</a> | GitHub: <a href="https://github.com/Vitaee" style="color: #22c55e;">github.com/Vitaee</a> | LinkedIn: <a href="https://linkedin.com/in/can-ilgu-657730198" style="color: #22c55e;">linkedin.com/in/can-ilgu-657730198</a></p>
-      </div>
-    </noscript>
-
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
