@@ -1,10 +1,11 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const root = document.getElementById('root')!
+const app = <StrictMode><App /></StrictMode>
+
+// The build already holds the finished page (see vite.config.ts), so React only attaches to it
+if (import.meta.env.PROD) hydrateRoot(root, app)
+else createRoot(root).render(app)

@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- Source for public/og-image.png, the 1200×630 link preview. The page's own opening scene draws it, in the page's own colours.
+     To make it again, run `npm run dev`, open http://localhost:5173/scripts/og-image.html, wait three seconds,
+     then right-click the picture and save it as public/og-image.png. -->
+<html lang="en" data-theme="dark" data-motion="full">
+<head>
+  <meta charset="utf-8" />
+  <title>Link preview</title>
+  <link rel="stylesheet" href="/src/index.css" />
+  <style>
+    canvas, #room { position: absolute; top: 0; left: 0; width: 1200px; height: 630px; }
+    #room { left: 630px; width: 520px; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div id="room"></div>
+  <canvas id="picture" width="1200" height="630"></canvas>
+  <script type="module">
+    import { Platform } from '/src/scenes/platform.ts';
+    import { Stage } from '/src/stage.ts';
+
+    const [scene, room, picture] = ['scene', 'room', 'picture'].map((id) => document.getElementById(id));
+    const platform = new Platform();
+    platform.over = undefined; // its numbers only mean something while it runs
+    const stage = new Stage(scene, document.createElement('canvas'), room, []);
+    stage.resize();
+    stage.show(platform);
+
+    const c = picture.getContext('2d'), color = (name) => getComputedStyle(picture).getPropertyValue(name);
+    const write = (text, y, font, name, spacing = '0px') => Object.assign(c, { font, fillStyle: color(name), letterSpacing: spacing }) && c.fillText(text, 72, y);
+    await Promise.all(['700 136px B612', '400 46px B612'].map((font) => document.fonts.load(font, 'Can İlgu')));
+    setTimeout(() => {
+      c.fillStyle = color('--bg');
+      c.fillRect(0, 0, 1200, 630);
+      c.drawImage(scene, 0, 0, 1200, 630);
+      write('Can İlgu', 246, '700 136px B612', '--ink', '-4.8px');
+      write('Senior Software Engineer', 326, '400 46px B612', '--soft', '-.7px');
+      write('canilgu.dev', 398, '400 28px B612', '--soft');
+    }, 3000);
+  </script>
+</body>
+</html>
